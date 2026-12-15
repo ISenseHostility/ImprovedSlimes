@@ -1,0 +1,11 @@
+{
+  "name": "improved-slimes-branding",
+  "private": true,
+  "description": "Renders the Improved Slimes logo, banner, section headers, badges and infographic.",
+  "scripts": {
+    "render": "node render.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

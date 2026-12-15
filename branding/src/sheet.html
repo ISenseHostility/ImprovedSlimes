@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Improved Slimes: sprite sheet (for checking sprites while drawing)</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+</head>
+<body>
+<div id="art"></div>
+<script>
+  const { C, canvas, vGradient, draw, S, scaled, ready } = PX;
+  const W = 300, H = 80;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  vGradient(c, 0, 0, W, H, [C.n4, C.n2]);
+  let x = 2;
+  const put = (spr, y = 2) => { draw(c, spr, x, y); x += spr.w + 3; };
+  put(S.slime(20, 17)); put(S.slime(14, 12, { mood: 'grumpy' })); put(S.slime(10, 9, { mood: 'scared' }));
+  put(S.slime(11, 10)); put(S.slime(9, 8)); put(S.slime(6, 5)); put(S.slime(5, 4)); put(S.slime(24, 12, { mood: 'sleepy' })); put(S.slime(12, 16));
+  put(S.slime(12, 11, { tint: { glow: '#ffe7a8', light: '#ffb347', fill: '#e0602a', core: '#3a1408', dark: '#a8361a', deep: '#6b1f10', face: '#ffcf4a' } }));
+  x = 2;
+  [S.crown(), S.sword(), S.flame(), S.potion(), S.heart(), S.shield(), S.anvil(), S.star(), S.sparkle(), S.bubble(1), S.bubble(2), S.bubble(3),
+   S.arrow(), S.tray(), S.question(), S.gear(15), S.puzzle(), S.speech(), S.hammer(), S.book(), S.lilyPad(9), S.cattail(12), S.mushroom()]
+    .forEach((s) => put(s, 30));
+  draw(c, S.slime(20, 17), 2, 56); draw(c, S.crown(true), 5, 49); draw(c, S.slime(30, 22), 30, 52); draw(c, S.crown(true), 39, 43);
+  document.getElementById('art').append(scaled(art, 6));
+  ready();
+</script>
+</body>
+</html>

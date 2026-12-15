@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Improved Slimes: stats at a glance</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 432px; }
+  .card { position: absolute; top: 0; height: 432px; text-align: center; }
+  .value {
+    position: absolute; left: 0; right: 0; top: 188px;
+    font: 72px/1 'Jersey 10', sans-serif; color: var(--mist);
+    text-shadow: 0 6px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink), 4px 6px 0 var(--ink), -4px 6px 0 var(--ink);
+  }
+  .value small { font-size: 44px; }
+  .label {
+    position: absolute; left: 12px; right: 12px; top: 282px;
+    font: 700 17px/1.45 'Silkscreen', monospace; letter-spacing: 1px; color: var(--mist-dim);
+    text-shadow: 0 3px 0 var(--ink);
+  }
+  .label b { display: block; font-size: 21px; color: var(--mist); margin-bottom: 6px; }
+  .good .value { color: var(--slime); }
+  .bad .value { color: var(--flame); }
+  .rare .value { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="art"><div class="layer" id="cards"></div></div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, compose, S, frame, scaled, fireflies, ready } = PX;
+  const W = 200, H = 54, SCALE = 8;
+
+  // The defaults from the config file, one card each.
+  const cards = [
+    { icon: () => S.heart(true), cls: 'good', value: '&times;2<small> / &times;1.5</small>', title: 'Health', label: 'small / large slimes' },
+    { icon: () => S.shield(), cls: 'good', value: '&divide;1.5', title: 'Toughness', label: 'most damage taken' },
+    { icon: () => S.anvil(), cls: 'good', value: '&divide;2', title: 'Knockback', label: 'they barely budge' },
+    { icon: () => S.sword(), cls: 'good', value: '&times;1.35', title: 'Strength', label: 'attack damage' },
+    { icon: () => compose(19, 11, [[S.flame(), 0, 1], [S.potion(), 10, 0]]), cls: 'bad', value: '&times;1.3', title: 'Weaknesses', label: 'fire &amp; magic damage taken' },
+    { icon: () => S.crown(true), cls: 'rare', value: '0.5%', title: 'Rare slime', label: 'a big crowned &ldquo;Bob&rdquo;' },
+  ];
+
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  vGradient(c, 0, 0, W, H, [C.n3, C.n2, C.n1]);
+  frame(c, W, H, 4, C.ink, null);
+  for (let x = 3; x < W - 3; x++) { px(c, x, 1, C.n5); px(c, x, H - 2, C.n0); }
+
+  const cw = 31, gap = 2, x0 = 3;
+  cards.forEach((card, i) => {
+    const x = x0 + i * (cw + gap), y = 3, h = H - 6;
+    // Card body: a raised panel with a lighter top edge.
+    for (let j = 0; j < h; j++) for (let k = 0; k < cw; k++) {
+      const edge = j === 0 || j === h - 1 || k === 0 || k === cw - 1;
+      const corner = (j === 0 || j === h - 1) && (k === 0 || k === cw - 1);
+      if (corner) continue;
+      px(c, x + k, y + j, edge ? C.ink : j === 1 ? C.n6 : j === h - 2 ? C.n2 : j < 22 ? C.n4 : C.n3);
+    }
+    // Icon well.
+    glow(c, x + cw / 2, y + 11, 10, [C.n4, C.n5, C.n6], (gx, gy) => gx > x && gx < x + cw - 1 && gy > y + 1 && gy < y + 21);
+    const spr = card.icon();
+    draw(c, spr, x + Math.floor((cw - spr.w) / 2), y + 11 - Math.floor(spr.h / 2));
+
+    const el = document.createElement('div');
+    el.className = 'card ' + card.cls;
+    el.style.left = x * SCALE + 'px';
+    el.style.width = cw * SCALE + 'px';
+    el.innerHTML = `<div class="value">${card.value}</div><div class="label"><b>${card.title}</b>${card.label}</div>`;
+    document.getElementById('cards').append(el);
+  });
+
+  frame(c, W, H, 4, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

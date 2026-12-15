@@ -1,0 +1,86 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+plugins {
+    id 'multiloader-loader'
+    id 'fabric-loom'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+apply from: rootProject.file('repositories.gradle')
+apply from: 'dependencies.gradle'
+
+loom {
+    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
+
+    runs {
+        client {
+            client()
+            setConfigName('Fabric Client')
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+        server {
+            server()
+            setConfigName('Fabric Server')
+            ideConfigGenerated(true)
+            runDir('runs/server')
+        }
+    }
+}
+
+tasks.register('curseforge', TaskPublishCurseForge) {
+    dependsOn('build')
+    description = 'Publishes the Fabric build to CurseForge.'
+    group = 'publishing'
+
+    apiToken = findProperty('curseforge.api_key') ?: System.getenv('CURSEFORGE_TOKEN') ?: 'none'
+
+    def projectId = findProperty('curseforge_project_id')
+    onlyIf { projectId }
+    if (projectId) {
+        def mainFile = upload(projectId, remapJar.archiveFile.get().asFile)
+        mainFile.displayName = "${mod_name} v${version} Fabric"
+        mainFile.changelog = rootProject.file('CHANGELOG.md').text
+        mainFile.changelogType = 'markdown'
+        mainFile.releaseType = 'release'
+        mainFile.addModLoader('Fabric')
+        mainFile.addRequirement('fabric-api')
+        mainFile.addRequirement('balm')
+        minecraft_versions.split(',').each { mainFile.addGameVersion(it.trim()) }
+        mainFile.addJavaVersion("Java ${java_version}")
+        findProperty('curseforge_environments')?.split(',')?.each { mainFile.addEnvironment(it.trim()) }
+    }
+}
+
+modrinth {
+    token = findProperty('modrinth.token') ?: System.getenv('MODRINTH_TOKEN') ?: 'none'
+    projectId = findProperty('modrinth_project_id') ?: 'unset'
+    versionName = "${mod_name} v${version} Fabric"
+    versionType = 'release'
+    versionNumber = "${version}+fabric-${minecraft_version}"
+    uploadFile = remapJar
+    changelog = rootProject.file('CHANGELOG.md').text
+    syncBodyFrom = rootProject.file('modpage.md').text
+    gameVersions = minecraft_versions.split(',').collect { it.trim() }
+    loaders = ['fabric']
+    dependencies {
+        required.project 'fabric-api'
+        required.project 'balm'
+    }
+}
+
+tasks.named('modrinth') {
+    dependsOn('build')
+    onlyIf { findProperty('modrinth_project_id') }
+}

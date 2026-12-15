@@ -1,0 +1,240 @@
+name: publish-release
+# Bumps the version, tags it, builds every loader and uploads the jars to CurseForge and Modrinth.
+# Run it from the branch of the Minecraft version to release (for example 1.21.1).
+# A site is skipped while its project ID is missing from gradle.properties.
+# Needs the CURSEFORGE_TOKEN and MODRINTH_TOKEN repository secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      forge:
+        description: 'Forge'
+        required: true
+        type: boolean
+        default: true
+      fabric:
+        description: 'Fabric'
+        required: true
+        type: boolean
+        default: true
+      neoforge:
+        description: 'NeoForge'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: v${{ steps.bump-version.outputs.version }}
+      version: ${{ steps.bump-version.outputs.version }}
+      java: ${{ steps.extract-version.outputs.java }}
+      build-matrix: ${{ steps.set-build-matrix.outputs.result }}
+      publish-matrix: ${{ steps.set-publish-matrix.outputs.result }}
+      modrinth: ${{ steps.set-publish-matrix.outputs.modrinth }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extracting version from properties
+        shell: bash
+        run: |
+          echo "version=$(grep -E '^\s*version\s*=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+          echo "java=$(grep -E '^\s*java_version\s*=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+        id: extract-version
+      - name: Bumping version
+        uses: TwelveIterations/bump-version@86901cde5897b550e2e98fbe8962afc401c23c8f
+        with:
+          version: ${{ steps.extract-version.outputs.version }}
+          bump: revision
+        id: bump-version
+      - name: Updating version properties
+        run: |
+          sed -i "s/^\s*version\s*=.*/version = ${{ steps.bump-version.outputs.version }}/g" gradle.properties
+          git config user.name "GitHub Actions"
+          git config user.email "<>"
+          git commit -am "Set version to ${{ steps.bump-version.outputs.version }}"
+          git push origin ${BRANCH_NAME}
+          git tag -a "v${{ steps.bump-version.outputs.version }}" -m "Release ${{ steps.bump-version.outputs.version }}"
+          git push origin "v${{ steps.bump-version.outputs.version }}"
+        shell: bash
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+      - name: Preparing build matrix
+        id: set-build-matrix
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const settingsGradle = fs.readFileSync('settings.gradle', 'utf8');
+            const includePattern = /^(?!\s*\/\/)\s*include\s*\(\s*(['"]([^'"]+)['"](?:,\s*['"]([^'"]+)['"])*\s*)\)/gm;
+            const includes = [...settingsGradle.matchAll(includePattern)].flatMap(match => match[0].match(/['"]([^'"]+)['"]/g).map(item => item.replace(/['"]/g, '')));
+            const includeFabric = includes.includes('fabric') && ${{inputs.fabric}};
+            const includeForge = includes.includes('forge') && ${{inputs.forge}};
+            const includeNeoForge = includes.includes('neoforge') && ${{inputs.neoforge}};
+            return {
+              loader: [includeFabric ? 'fabric' : false, includeForge ? 'forge' : false, includeNeoForge ? 'neoforge' : false].filter(Boolean),
+            }
+      - name: Preparing publish matrix
+        id: set-publish-matrix
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const settingsGradle = fs.readFileSync('settings.gradle', 'utf8');
+            const includePattern = /^(?!\s*\/\/)\s*include\s*\(\s*(['"]([^'"]+)['"](?:,\s*['"]([^'"]+)['"])*\s*)\)/gm;
+            const includes = [...settingsGradle.matchAll(includePattern)].flatMap(match => match[0].match(/['"]([^'"]+)['"]/g).map(item => item.replace(/['"]/g, '')));
+            const includeFabric = includes.includes('fabric') && ${{inputs.fabric}};
+            const includeForge = includes.includes('forge') && ${{inputs.forge}};
+            const includeNeoForge = includes.includes('neoforge') && ${{inputs.neoforge}};
+            // A property only counts when it is set on an uncommented line.
+            const gradleProperties = fs.readFileSync('gradle.properties', 'utf8');
+            const property = (name) => gradleProperties.match(new RegExp(`^[ \\t]*${name}[ \\t]*=[ \\t]*(\\S.*)$`, 'm'));
+            const curseForge = !!property('curseforge_project_id');
+            const modrinth = !!property('modrinth_project_id');
+            const maven = !!property('maven_releases');
+            const sites = [curseForge ? 'curseforge' : '', modrinth ? 'modrinth' : '', maven ? 'publish' : ''].filter(Boolean);
+            core.setOutput('modrinth', modrinth ? 'true' : 'false');
+            if (sites.length === 0) {
+              core.setFailed('Nothing to publish to: set curseforge_project_id or modrinth_project_id in gradle.properties.');
+            }
+            return {
+              loader: ['common', includeFabric ? 'fabric' : false, includeForge ? 'forge' : false, includeNeoForge ? 'neoforge' : false].filter(Boolean),
+              site: sites,
+              exclude: [
+                {loader: 'common', site: 'curseforge'},
+                {loader: 'common', site: 'modrinth'}
+              ],
+            }
+  build-common:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.create-release.outputs.ref }}
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v3
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          # Gradle runs on Java 21; the mod compiles with java_version from gradle.properties.
+          java-version: |
+            ${{ needs.create-release.outputs.java }}
+            21
+          distribution: temurin
+          cache: 'gradle'
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Build common artifact
+        run: ./gradlew :common:build '-Pversion=${{needs.create-release.outputs.version}}'
+      - name: Upload common artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: common-artifact
+          path: common/build
+    needs: create-release
+  build-release:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{fromJson(needs.create-release.outputs.build-matrix)}}
+      fail-fast: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.create-release.outputs.ref }}
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v3
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          # Gradle runs on Java 21; the mod compiles with java_version from gradle.properties.
+          java-version: |
+            ${{ needs.create-release.outputs.java }}
+            21
+          distribution: temurin
+          cache: 'gradle'
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Download common artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: common-artifact
+          path: common/build
+      - name: Build ${{ matrix.loader }} artifact
+        run: ./gradlew :${{ matrix.loader }}:build '-Pversion=${{needs.create-release.outputs.version}}'
+      - name: Upload ${{ matrix.loader }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.loader }}-artifact
+          path: ${{ matrix.loader }}/build
+    needs:
+      - create-release
+      - build-common
+  publish-release:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{fromJson(needs.create-release.outputs.publish-matrix)}}
+      fail-fast: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.create-release.outputs.ref }}
+      - name: Download ${{ matrix.loader }} artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.loader }}-artifact
+          path: ${{ matrix.loader }}/build
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v3
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          # Gradle runs on Java 21; the mod compiles with java_version from gradle.properties.
+          java-version: |
+            ${{ needs.create-release.outputs.java }}
+            21
+          distribution: temurin
+          cache: 'gradle'
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Publish
+        run: ./gradlew :${{ matrix.loader }}:${{ matrix.site }} '-Pversion=${{needs.create-release.outputs.version}}' '-PmavenUsername=${{ secrets.MAVEN_USER }}' '-PmavenPassword=${{ secrets.MAVEN_PASSWORD }}'
+        env:
+          CURSEFORGE_TOKEN: ${{secrets.CURSEFORGE_TOKEN}}
+          MODRINTH_TOKEN: ${{secrets.MODRINTH_TOKEN}}
+    needs:
+      - create-release
+      - build-common
+      - build-release
+  sync-modrinth-page:
+    # Copies modpage.md to the Modrinth project description once the jars are up.
+    if: ${{ needs.create-release.outputs.modrinth == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.create-release.outputs.ref }}
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          # Gradle runs on Java 21; the mod compiles with java_version from gradle.properties.
+          java-version: |
+            ${{ needs.create-release.outputs.java }}
+            21
+          distribution: temurin
+          cache: 'gradle'
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Sync the Modrinth description
+        run: ./gradlew :fabric:modrinthSyncBody
+        env:
+          MODRINTH_TOKEN: ${{secrets.MODRINTH_TOKEN}}
+    needs:
+      - create-release
+      - publish-release

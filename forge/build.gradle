@@ -1,0 +1,91 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+plugins {
+    id 'multiloader-loader'
+    id 'net.minecraftforge.gradle'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('runs')
+        }
+        register('client') {
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+        register('server') {
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+    }
+}
+
+apply from: rootProject.file('repositories.gradle')
+repositories {
+    maven minecraft.mavenizer
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+apply from: 'dependencies.gradle'
+
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+// Forge runs from the classes/resources output folders in dev, so keep them together.
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
+tasks.register('curseforge', TaskPublishCurseForge) {
+    dependsOn('build')
+    description = 'Publishes the Forge build to CurseForge.'
+    group = 'publishing'
+
+    apiToken = findProperty('curseforge.api_key') ?: System.getenv('CURSEFORGE_TOKEN') ?: 'none'
+
+    def projectId = findProperty('curseforge_project_id')
+    onlyIf { projectId }
+    if (projectId) {
+        def mainFile = upload(projectId, jar.archiveFile.get().asFile)
+        mainFile.displayName = "${mod_name} v${version} Forge"
+        mainFile.changelog = rootProject.file('CHANGELOG.md').text
+        mainFile.changelogType = 'markdown'
+        mainFile.releaseType = 'release'
+        mainFile.addModLoader('Forge')
+        mainFile.addRequirement('balm')
+        minecraft_versions.split(',').each { mainFile.addGameVersion(it.trim()) }
+        mainFile.addJavaVersion("Java ${java_version}")
+        findProperty('curseforge_environments')?.split(',')?.each { mainFile.addEnvironment(it.trim()) }
+    }
+}
+
+modrinth {
+    token = findProperty('modrinth.token') ?: System.getenv('MODRINTH_TOKEN') ?: 'none'
+    projectId = findProperty('modrinth_project_id') ?: 'unset'
+    versionName = "${mod_name} v${version} Forge"
+    versionType = 'release'
+    versionNumber = "${version}+forge-${minecraft_version}"
+    uploadFile = jar
+    changelog = rootProject.file('CHANGELOG.md').text
+    syncBodyFrom = rootProject.file('modpage.md').text
+    gameVersions = minecraft_versions.split(',').collect { it.trim() }
+    loaders = ['forge']
+    dependencies {
+        required.project 'balm'
+    }
+}
+
+tasks.named('modrinth') {
+    dependsOn('build')
+    onlyIf { findProperty('modrinth_project_id') }
+}
