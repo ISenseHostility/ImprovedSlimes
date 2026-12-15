@@ -2,45 +2,49 @@ import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
     id 'multiloader-loader'
-    id 'net.neoforged.moddev.legacyforge'
+    id 'net.minecraftforge.gradle'
     id 'net.darkhax.curseforgegradle'
     id 'com.modrinth.minotaur'
 }
 
-legacyForge {
-    version = "${minecraft_version}-${forge_version}"
-
-    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
-    if (at.exists()) {
-        accessTransformers = [at.absolutePath]
-    }
+minecraft {
+    mappings channel: 'official', version: minecraft_version
 
     runs {
-        client {
-            client()
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('runs')
+        }
+        register('client') {
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
         }
-        server {
-            server()
+        register('server') {
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
-            programArgument '--nogui'
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
+            args '--nogui'
         }
     }
 }
 
 apply from: rootProject.file('repositories.gradle')
+repositories {
+    maven minecraft.mavenizer
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
 apply from: 'dependencies.gradle'
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
-// Forge 1.20.1 runs on SRG names: the jar that gets published is the reobfuscated one.
-jar.finalizedBy('reobfJar')
+// Forge runs from the classes/resources output folders in dev, so keep them together.
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
 
 tasks.register('curseforge', TaskPublishCurseForge) {
     dependsOn('build')
@@ -52,7 +56,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
     def projectId = findProperty('curseforge_project_id')
     onlyIf { projectId }
     if (projectId) {
-        def mainFile = upload(projectId, reobfJar.archiveFile)
+        def mainFile = upload(projectId, jar.archiveFile.get().asFile)
         mainFile.displayName = "${mod_name} v${version} Forge"
         mainFile.changelog = rootProject.file('CHANGELOG.md').text
         mainFile.changelogType = 'markdown'
@@ -71,7 +75,7 @@ modrinth {
     versionName = "${mod_name} v${version} Forge"
     versionType = 'release'
     versionNumber = "${version}+forge-${minecraft_version}"
-    uploadFile = reobfJar
+    uploadFile = jar
     changelog = rootProject.file('CHANGELOG.md').text
     syncBodyFrom = rootProject.file('modpage.md').text
     gameVersions = minecraft_versions.split(',').collect { it.trim() }

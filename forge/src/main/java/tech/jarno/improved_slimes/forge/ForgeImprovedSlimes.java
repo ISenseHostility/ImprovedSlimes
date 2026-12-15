@@ -8,7 +8,6 @@ import tech.jarno.improved_slimes.ImprovedSlimes;
 
 @Mod(ImprovedSlimes.MOD_ID)
 public class ForgeImprovedSlimes {
-    // FMLJavaModLoadingContext.get() works on every Forge 47 build; the constructor parameter replacing it doesn't.
     @SuppressWarnings("removal")
     public ForgeImprovedSlimes() {
         final var context = new ForgeLoadContext(FMLJavaModLoadingContext.get().getModEventBus());

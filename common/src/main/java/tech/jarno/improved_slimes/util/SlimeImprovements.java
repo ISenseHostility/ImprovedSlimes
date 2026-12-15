@@ -1,7 +1,9 @@
 package tech.jarno.improved_slimes.util;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -16,13 +18,10 @@ import net.minecraft.world.entity.monster.Slime;
 import tech.jarno.improved_slimes.ImprovedSlimes;
 import tech.jarno.improved_slimes.ImprovedSlimesConfig;
 
-import java.nio.charset.StandardCharsets;
-import java.util.UUID;
-
 /**
  * Everything Improved Slimes changes about a slime.
  * <p>
- * The stat boosts are permanent attribute modifiers with fixed UUIDs. They are saved with the slime and re-applied
+ * The stat boosts are permanent attribute modifiers with fixed ids. They are saved with the slime and re-applied
  * (replaced, never stacked) each time the slime is added to a level, so reloading a chunk can't buff a slime twice
  * and config changes reach slimes that already exist. The one-off parts (the rare slime roll and healing to full)
  * only happen the first time, which is remembered with an entity tag.
@@ -39,9 +38,9 @@ public final class SlimeImprovements {
     private static final String RARE_SLIME_NAME_KEY = "improved_slimes.rare_slime.name";
     private static final String RARE_SLIME_NAME_FALLBACK = "Bob";
 
-    private static final Modifier HEALTH_BOOST = Modifier.of("health_boost");
-    private static final Modifier ATTACK_BOOST = Modifier.of("attack_boost");
-    private static final Modifier KNOCKBACK_RESISTANCE = Modifier.of("knockback_resistance");
+    private static final ResourceLocation HEALTH_BOOST = ImprovedSlimes.id("health_boost");
+    private static final ResourceLocation ATTACK_BOOST = ImprovedSlimes.id("attack_boost");
+    private static final ResourceLocation KNOCKBACK_RESISTANCE = ImprovedSlimes.id("knockback_resistance");
 
     /** Slimes of this size and up count as large. Natural slimes are size 1, 2 or 4. */
     private static final int LARGE_SLIME_SIZE = 3;
@@ -124,40 +123,32 @@ public final class SlimeImprovements {
 
         // Knockback is scaled by (1 - knockback resistance), so dividing it by k means a resistance of 1 - 1/k.
         final double knockbackDivisor = Math.max(1, config.resistance.knockback);
-        setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 1 - 1 / knockbackDivisor, AttributeModifier.Operation.ADDITION);
+        setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 1 - 1 / knockbackDivisor, AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static void removeModifiers(Slime slime) {
-        setModifier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, 0, AttributeModifier.Operation.MULTIPLY_BASE);
-        setModifier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, 0, AttributeModifier.Operation.MULTIPLY_BASE);
-        setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 0, AttributeModifier.Operation.ADDITION);
+        setModifier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setModifier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 0, AttributeModifier.Operation.ADD_VALUE);
         if (slime.getHealth() > slime.getMaxHealth()) {
             slime.setHealth(slime.getMaxHealth());
         }
     }
 
-    private static void setMultiplier(Slime slime, Attribute attribute, Modifier modifier, double multiplier) {
-        setModifier(slime, attribute, modifier, multiplier - 1, AttributeModifier.Operation.MULTIPLY_BASE);
+    private static void setMultiplier(Slime slime, Holder<Attribute> attribute, ResourceLocation id, double multiplier) {
+        setModifier(slime, attribute, id, multiplier - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
     /** Replaces our modifier on the attribute, or removes it if the amount is 0. */
-    private static void setModifier(Slime slime, Attribute attribute, Modifier modifier, double amount, AttributeModifier.Operation operation) {
+    private static void setModifier(Slime slime, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation) {
         final AttributeInstance instance = slime.getAttribute(attribute);
         if (instance == null) {
             return;
         }
 
-        instance.removeModifier(modifier.uuid());
+        instance.removeModifier(id);
         if (amount != 0) {
-            instance.addPermanentModifier(new AttributeModifier(modifier.uuid(), modifier.name(), amount, operation));
-        }
-    }
-
-    /** A modifier's UUID is made from its name, so it never changes between versions or restarts. */
-    private record Modifier(UUID uuid, String name) {
-        static Modifier of(String path) {
-            final String name = ImprovedSlimes.MOD_ID + ":" + path;
-            return new Modifier(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
+            instance.addPermanentModifier(new AttributeModifier(id, amount, operation));
         }
     }
 }

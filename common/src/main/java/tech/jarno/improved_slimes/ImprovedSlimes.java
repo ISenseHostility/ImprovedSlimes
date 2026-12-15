@@ -15,10 +15,8 @@ public class ImprovedSlimes implements BalmModule {
     /** Balm's config registry, handed to us in {@link #registerConfig}. Works the same on every Balm version. */
     private static BalmConfig balmConfig;
 
-    // Forge 47.4 marks this constructor for removal, but it's the only way to make one on vanilla 1.20.1.
-    @SuppressWarnings("removal")
     public static ResourceLocation id(String path) {
-        return new ResourceLocation(MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public static ImprovedSlimesConfig config() {

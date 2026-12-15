@@ -1,15 +1,14 @@
 plugins {
     id 'multiloader-common'
-    id 'net.neoforged.moddev.legacyforge'
+    id 'net.neoforged.moddev'
 }
 
-legacyForge {
-    // Sets up vanilla Minecraft with official mappings for the common project.
-    mcpVersion = minecraft_version
+neoForge {
+    neoFormVersion = neo_form_version
     // Automatically enable AccessTransformers if the file exists
     def at = file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
-        accessTransformers = [at.absolutePath]
+        accessTransformers.from(at.absolutePath)
     }
 }
 

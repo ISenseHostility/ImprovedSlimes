@@ -1,12 +1,12 @@
 # Changelog
 
-## 20.1.1
+## 21.1.1
 
-The first release for Minecraft 1.20.1, rebuilt from the ground up for Fabric and Forge on top of [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
+The first release for Minecraft 1.21.1, rebuilt from the ground up for Fabric, Forge and NeoForge on top of [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 
 ### New
 
-- Runs on Fabric and Forge. Balm is now required (and Fabric API on Fabric).
+- Runs on Fabric, Forge and NeoForge. Balm is now required (and Fabric API on Fabric).
 - Every number is a setting in `config/improved_slimes-common.toml`: separate health multipliers for small, large and rare slimes, damage and knockback resistance, attack strength, the weakness multiplier, and the rare slime's chance and size.
 - New `affectMagmaCubes` option. Magma cubes are a kind of slime to the game, so they were always affected; now you can turn that off.
 - The damage types slimes are weak to are a damage type tag, `improved_slimes:slime_weaknesses`, that datapacks can change. By default it covers every kind of fire (including fireballs and lava) and both direct and indirect magic (splash potions, poison).
