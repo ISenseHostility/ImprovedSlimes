@@ -1,0 +1,109 @@
+<p align="center"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/banner.png" alt="Improved Slimes" width="100%"></p>
+
+<p align="center">
+<a href="https://fabricmc.net/use/"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
+<a href="https://files.minecraftforge.net/"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
+<a href="https://neoforged.net/"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
+<br>
+<a href="https://modrinth.com/mod/balm"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/badges/requires-balm.png" alt="Requires Balm" height="40"></a>
+<a href="https://modrinth.com/mod/fabric-api"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/badges/requires-fabric-api.png" alt="Requires Fabric API (Fabric only)" height="40"></a>
+<a href="https://github.com/ISenseHostility/ImprovedSlimes"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/badges/github.png" alt="Source on GitHub" height="40"></a>
+</p>
+
+<p align="center"><b>Tougher, slimier, bouncier slimes. They shrug off swords, but fear fire and magic!</b></p>
+
+**Improved Slimes** turns the slime from a bouncy pushover into a real swamp threat. Slimes get **more health**, **shrug off swords and knockback** and **hit harder**, but they have a soft spot: **fire and magic hurt them more than ever.** Bring a flint and steel, a fire aspect sword or a few splash potions, and the swamp is yours again.
+
+And every now and then, a slime spawns as **Bob**: a big, rare slime that is tougher than all the others.
+
+![Features](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/features.png)
+
+- **💚 More health:** small slimes get twice their normal health, large slimes one and a half times.
+- **🛡️ Tough jelly:** swords, axes, arrows and explosions only do two thirds of their damage.
+- **🪨 Hard to push around:** knockback is cut in half, so you can't just juggle a slime away.
+- **⚔️ Stronger hits:** slimes deal 35% more damage.
+- **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
+- **👑 A rare slime:** a 0.5% chance for any slime to spawn as Bob, a size 6 giant.
+- **🌋 Magma cubes too:** they're slimes as far as the game is concerned, and they come along for the ride. One setting turns that off.
+- **⚙️ Every number is a setting:** health, resistances, damage, the rare slime's chance and size, all in one config file.
+- **🧪 Datapack friendly:** which damage counts as a weakness is a damage type tag you can change.
+- **♻️ Safe for existing worlds:** no new blocks, items or entities, and changing the config updates slimes that already exist.
+- **🌐 Multi-loader:** available for Fabric, Forge and NeoForge, powered by Balm.
+
+![How it works](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/how-it-works.png)
+
+![Default changes: health ×2 for small and ×1.5 for large slimes, damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/stats.png)
+
+When a slime (or magma cube) enters the world, it gets a boost to its **max health**, **attack damage** and **knockback resistance**. The boosts sit on top of the slime's normal stats, so they follow its size and never stack up when a chunk reloads.
+
+Whenever a slime takes damage, the mod checks what hit it:
+
+1. **Fire and magic** (the `improved_slimes:slime_weaknesses` tag) are **multiplied** by the weakness setting.
+2. Damage that ignores invulnerability, like `/kill` and the void, is left alone.
+3. Everything else is **divided** by the damage resistance setting.
+
+> **Tip:** a sword with **Fire Aspect** sets slimes on fire, so the burning ticks hit their weakness. **Flame** bows and splash potions of **Harming** or **Poison** work great too.
+
+![Meet Bob](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/rare-slime.png)
+
+Every slime that spawns has a **0.5% chance** to become a rare slime. Rare slimes are **size 6**, bigger than any slime the game spawns on its own, get **×1.25 health** on top of that bigger size, and they're all called **Bob**.
+
+- A slime that already has a name (from a name tag or a named spawn egg) keeps it.
+- When Bob dies, he splits like any slime, and his little ones inherit the name.
+
+![Installation](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/installation.png)
+
+1. Install [Fabric](https://fabricmc.net/use/) or [Forge](https://files.minecraftforge.net/) (Minecraft 1.20.1 or 1.21.1), or [NeoForge](https://neoforged.net/) (Minecraft 1.21.1).
+2. Download [**Balm**](https://modrinth.com/mod/balm) (required on every loader) and, on Fabric, [**Fabric API**](https://modrinth.com/mod/fabric-api).
+3. Put Improved Slimes and its dependencies in your `mods` folder.
+4. Playing multiplayer? Install it on the server and on every client.
+
+![Configuration](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/configuration.png)
+
+The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. Changes apply to every slime the next time it loads.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `affectMagmaCubes` | `true` | Whether magma cubes get the same changes. |
+| `health.smallSlimes` | `2.0` | Health multiplier for slimes of size 1 and 2. |
+| `health.largeSlimes` | `1.5` | Health multiplier for slimes of size 3 and up. |
+| `health.rareSlimes` | `1.25` | Health multiplier for rare slimes, on top of their bigger size. |
+| `resistance.damage` | `1.5` | Damage from anything that isn't a weakness is divided by this. `1` turns it off. |
+| `resistance.knockback` | `2.0` | Knockback is divided by this. `1` turns it off. |
+| `boost.strength` | `1.35` | Attack damage multiplier. `1` turns it off. |
+| `boost.weakness` | `1.3` | Multiplier for damage in the weakness tag. `1` makes it normal damage. |
+| `rareSlime.chance` | `0.5` | Percent chance (0 to 100) for a new slime to be a rare slime. `0` turns them off. |
+| `rareSlime.size` | `6` | Size of rare slimes, from 1 to 127. |
+
+**Changing the weaknesses:** the damage types slimes are weak to come from the damage type tag `improved_slimes:slime_weaknesses` (`#minecraft:is_fire`, `minecraft:magic` and `minecraft:indirect_magic` by default). A datapack can replace it, for example to make slimes weak to explosions instead of magic.
+
+![Compatibility](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/compatibility.png)
+
+- **Modded slimes:** anything built on the vanilla slime gets the same changes, so slime variants from other mods become tougher too.
+- **Other mods that change slime stats:** the boosts are multipliers on a slime's base stats, so they stack with changes from other mods instead of overwriting them.
+- **Damage and combat mods:** damage types from other mods are resisted unless you add them to the weakness tag.
+
+Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/ImprovedSlimes/issues).
+
+![FAQ](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/faq.png)
+
+**Does it work on slimes that already exist?**
+Yes. Slimes pick up the changes the next time their chunk loads.
+
+**Does reloading a chunk make slimes stronger every time?**
+No. Older versions of the mod had that bug; the boosts are now replaced each time, never stacked.
+
+**What happens if I remove the mod?**
+New slimes are vanilla again. Slimes that already exist keep the boosts that are saved on them until they die or despawn.
+
+**Can I turn off the rare slime?**
+Set `rareSlime.chance` to `0`.
+
+**Does it need to be on the server?**
+Yes. In multiplayer, install it on the server and on every client.
+
+![Support](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/support.png)
+
+Bugs, crashes and suggestions go to the [issue tracker on GitHub](https://github.com/ISenseHostility/ImprovedSlimes/issues). Please include your Minecraft version, mod loader and a log if something crashed.
+
+![Stay bouncy!](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/footer.png)

@@ -1,0 +1,81 @@
+name: publish-curseforge
+# Uploads the current version to CurseForge only, without bumping the version or tagging.
+# Use it when a release reached Modrinth but its CurseForge upload failed, or to upload a version again.
+# Needs the CURSEFORGE_TOKEN repository secret and curseforge_project_id in gradle.properties.
+on:
+  workflow_dispatch:
+    inputs:
+      forge:
+        description: 'Forge'
+        required: true
+        type: boolean
+        default: true
+      fabric:
+        description: 'Fabric'
+        required: true
+        type: boolean
+        default: true
+      neoforge:
+        description: 'NeoForge'
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.result }}
+      java: ${{ steps.extract-version.outputs.java }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extracting Java version from properties
+        shell: bash
+        run: echo "java=$(grep -E '^\s*java_version\s*=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+        id: extract-version
+      - name: Preparing matrix
+        id: set-matrix
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const gradleProperties = fs.readFileSync('gradle.properties', 'utf8');
+            if (!gradleProperties.match(/^[ \t]*curseforge_project_id[ \t]*=[ \t]*(\S.*)$/m)) {
+              core.setFailed('Set curseforge_project_id in gradle.properties first.');
+            }
+            const settingsGradle = fs.readFileSync('settings.gradle', 'utf8');
+            const includePattern = /^(?!\s*\/\/)\s*include\s*\(\s*(['"]([^'"]+)['"](?:,\s*['"]([^'"]+)['"])*\s*)\)/gm;
+            const includes = [...settingsGradle.matchAll(includePattern)].flatMap(match => match[0].match(/['"]([^'"]+)['"]/g).map(item => item.replace(/['"]/g, '')));
+            const includeFabric = includes.includes('fabric') && ${{inputs.fabric}};
+            const includeForge = includes.includes('forge') && ${{inputs.forge}};
+            const includeNeoForge = includes.includes('neoforge') && ${{inputs.neoforge}};
+            return {
+              loader: [includeFabric ? 'fabric' : false, includeForge ? 'forge' : false, includeNeoForge ? 'neoforge' : false].filter(Boolean),
+            }
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{fromJson(needs.prepare.outputs.matrix)}}
+      fail-fast: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v3
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          # Gradle runs on Java 21; the mod compiles with java_version from gradle.properties.
+          java-version: |
+            ${{ needs.prepare.outputs.java }}
+            21
+          distribution: temurin
+          cache: 'gradle'
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Publish ${{ matrix.loader }} to CurseForge
+        run: ./gradlew :${{ matrix.loader }}:curseforge
+        env:
+          CURSEFORGE_TOKEN: ${{secrets.CURSEFORGE_TOKEN}}
+    needs: prepare

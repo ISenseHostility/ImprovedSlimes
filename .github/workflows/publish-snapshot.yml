@@ -1,0 +1,83 @@
+name: publish-snapshot
+# Builds every push to a Minecraft version branch (1.20.1, 1.21.1, ...) so broken builds show up early.
+# If maven_snapshots is set in gradle.properties, the build is also published there as a snapshot.
+on:
+  push:
+    branches:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+'
+  pull_request:
+
+jobs:
+  prepare-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.result }}
+      java: ${{ steps.extract-version.outputs.java }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extracting Java version from properties
+        shell: bash
+        run: echo "java=$(grep -E '^\s*java_version\s*=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+        id: extract-version
+      - name: Preparing matrix
+        id: set-matrix
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const settingsGradle = fs.readFileSync('settings.gradle', 'utf8');
+            const includePattern = /^(?!\s*\/\/)\s*include\s*\(\s*(['"]([^'"]+)['"](?:,\s*['"]([^'"]+)['"])*\s*)\)/gm;
+            const includes = [...settingsGradle.matchAll(includePattern)]
+              .flatMap(match => match[0].match(/['"]([^'"]+)['"]/g).map(item => item.replace(/['"]/g, '')));
+            const includeFabric = includes.includes('fabric');
+            const includeForge = includes.includes('forge');
+            const includeNeoForge = includes.includes('neoforge');
+            const gradleProperties = fs.readFileSync('gradle.properties', 'utf8');
+            const mavenSnapshots = gradleProperties.match(/^[ \t]*maven_snapshots[ \t]*=[ \t]*(\S.*)$/m);
+            const publish = mavenSnapshots && context.eventName === 'push';
+            return {
+              loader: ['common', includeFabric ? 'fabric' : false, includeForge ? 'forge' : false, includeNeoForge ? 'neoforge' : false].filter(Boolean),
+              task: [publish ? 'publish' : 'build']
+            };
+  publish-snapshot:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{fromJson(needs.prepare-matrix.outputs.matrix)}}
+      fail-fast: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v3
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          # Gradle runs on Java 21; the mod compiles with java_version from gradle.properties.
+          java-version: |
+            ${{ needs.prepare-matrix.outputs.java }}
+            21
+          distribution: temurin
+          cache: 'gradle'
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Extracting version from properties
+        shell: bash
+        run: echo "version=$(grep -E '^\s*version\s*=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+        id: extract-version
+      - name: Bumping version
+        uses: TwelveIterations/bump-version@86901cde5897b550e2e98fbe8962afc401c23c8f
+        with:
+          version: ${{ steps.extract-version.outputs.version }}
+          bump: revision
+        id: bump-version
+      - name: ${{ matrix.task == 'publish' && 'Publish' || 'Build' }}
+        run: ./gradlew :${{ matrix.loader }}:${{ matrix.task }} '-Pversion=${{ steps.bump-version.outputs.version }}-SNAPSHOT' '-PmavenUsername=${{ secrets.MAVEN_USER }}' '-PmavenPassword=${{ secrets.MAVEN_PASSWORD }}'
+      - name: Upload ${{ matrix.loader }} jars
+        if: ${{ matrix.loader != 'common' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.loader }}-snapshot
+          path: ${{ matrix.loader }}/build/libs/*.jar
+    needs: prepare-matrix

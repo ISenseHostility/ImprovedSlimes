@@ -1,0 +1,206 @@
+<div align="center">
+
+<img src="branding/banner.png" alt="Improved Slimes" width="100%">
+
+[![CurseForge downloads](https://img.shields.io/curseforge/dt/721551?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=132a22&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/improved-slimes)
+[![Modrinth downloads](https://img.shields.io/modrinth/dt/improved-slimes?style=for-the-badge&logo=modrinth&logoColor=white&label=Modrinth&labelColor=132a22&color=1bb35f)](https://modrinth.com/mod/improved-slimes)
+[![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/ImprovedSlimes?style=for-the-badge&label=Release&labelColor=132a22&color=72c74d)](https://github.com/ISenseHostility/ImprovedSlimes/tags)
+[![Minecraft 1.20.1 · 1.21.1](https://img.shields.io/badge/Minecraft-1.20.1%20%C2%B7%201.21.1-72c74d?style=for-the-badge&labelColor=132a22)](#installation)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-ffcf3f?style=for-the-badge&labelColor=132a22)](LICENSE)
+
+<a href="https://www.curseforge.com/minecraft/mc-mods/improved-slimes"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
+<a href="https://modrinth.com/mod/improved-slimes"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
+<br>
+<a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
+<a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
+<a href="https://neoforged.net/"><img src="branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
+<a href="#installation"><img src="branding/badges/minecraft.png" alt="Made for Minecraft 1.20.1 and 1.21.1" height="40"></a>
+<br>
+<a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="branding/badges/requires-balm.png" alt="Requires Balm" height="40"></a>
+<a href="https://modrinth.com/mod/fabric-api"><img src="branding/badges/requires-fabric-api.png" alt="Requires Fabric API (Fabric only)" height="40"></a>
+
+[Features](#features) · [How it works](#how-it-works) · [Meet Bob](#meet-bob) · [Installation](#installation) · [Configuration](#configuration) · [FAQ](#faq) · [Building](#building-from-source) · [Support](#support)
+
+</div>
+
+<a name="about"></a>
+<img src="branding/headers/about.png" alt="About" width="100%">
+
+**Improved Slimes** turns the slime from a bouncy pushover into a real swamp threat. Slimes get **more health**, **shrug off swords and knockback** and **hit harder**, but they have a soft spot: **fire and magic hurt them more than ever.** Bring a flint and steel, a fire aspect sword or a few splash potions, and the swamp is yours again.
+
+And every now and then, a slime spawns as **Bob**: a big, rare slime that is tougher than all the others.
+
+<a name="features"></a>
+<img src="branding/headers/features.png" alt="Features" width="100%">
+
+- **💚 More health:** small slimes get twice their normal health, large slimes one and a half times.
+- **🛡️ Tough jelly:** swords, axes, arrows and explosions only do two thirds of their damage.
+- **🪨 Hard to push around:** knockback is cut in half, so you can't just juggle a slime away.
+- **⚔️ Stronger hits:** slimes deal 35% more damage.
+- **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
+- **👑 A rare slime:** a 0.5% chance for any slime to spawn as Bob, a size 6 giant.
+- **🌋 Magma cubes too:** they're slimes as far as the game is concerned, and they come along for the ride. One setting turns that off.
+- **⚙️ Every number is a setting:** health, resistances, damage, the rare slime's chance and size, all in one config file.
+- **🧪 Datapack friendly:** which damage counts as a weakness is a damage type tag you can change.
+- **♻️ Safe for existing worlds:** no new blocks, items or entities. The boosts are attribute modifiers that are replaced, never stacked, every time a slime loads, so changing the config updates slimes that already exist.
+- **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
+
+<a name="how-it-works"></a>
+<img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
+
+<img src="branding/stats.png" alt="Default changes: health ×2 for small and ×1.5 for large slimes, damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
+
+When a slime (or magma cube) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads.
+
+Whenever a slime takes damage, the mod checks the damage type:
+
+1. Damage in the `improved_slimes:slime_weaknesses` tag (fire and magic by default) is **multiplied** by `boost.weakness`.
+2. Damage that ignores invulnerability, like `/kill` and the void, is left alone.
+3. Everything else is **divided** by `resistance.damage`.
+
+> [!TIP]
+> A sword with **Fire Aspect** sets slimes on fire, so the burning ticks hit their weakness. **Flame** bows and splash potions of **Harming** or **Poison** work great too.
+
+<a name="meet-bob"></a>
+<img src="branding/headers/rare-slime.png" alt="Meet Bob" width="100%">
+
+Every slime that spawns has a **0.5% chance** to become a rare slime. Rare slimes are **size 6**, bigger than any slime the game spawns on its own, get **×1.25 health** on top of that bigger size, and they're all called **Bob**.
+
+- A slime that already has a name (from a name tag or a named spawn egg) keeps it.
+- When Bob dies, he splits like any slime, and his little ones inherit the name.
+- The name is translatable: resource packs can rename him through the `improved_slimes.rare_slime.name` key.
+
+<a name="installation"></a>
+<img src="branding/headers/installation.png" alt="Installation" width="100%">
+
+Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/improved-slimes) or [Modrinth](https://modrinth.com/mod/improved-slimes) and put it in your `mods` folder together with its dependencies:
+
+| Loader | Minecraft | Also needs |
+| --- | --- | --- |
+| [Fabric](https://fabricmc.net/use/) | 1.20.1, 1.21.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| [Forge](https://files.minecraftforge.net/) | 1.20.1, 1.21.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| [NeoForge](https://neoforged.net/) | 1.21.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+
+For multiplayer, install it on the server and on every client.
+
+<a name="configuration"></a>
+<img src="branding/headers/configuration.png" alt="Configuration" width="100%">
+
+The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. Changes apply to every slime the next time it loads. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
+
+```toml
+# Whether magma cubes get the same changes. The game treats them as a kind of slime.
+affectMagmaCubes = true
+
+# How hard slimes hit, and how much their weaknesses hurt.
+[boost]
+# Attack damage multiplier.
+strength = 1.35
+# Damage from fire and magic is multiplied by this. Which damage types count is set by the improved_slimes:slime_weaknesses damage type tag.
+weakness = 1.3
+
+# How much health slimes get, as a multiple of their normal health.
+[health]
+# Health multiplier for large slimes (size 3 and up).
+largeSlimes = 1.5
+# Health multiplier for rare slimes. Used instead of the multipliers above.
+rareSlimes = 1.25
+# Health multiplier for small slimes (size 1 and 2).
+smallSlimes = 2.0
+
+# Now and then a slime spawns as a big rare slime.
+[rareSlime]
+# Chance, in percent (0 to 100), that a newly spawned slime becomes a rare slime.
+chance = 0.5
+# Size of rare slimes (1 to 127). The biggest natural slime is size 4.
+size = 6
+
+# How well slimes hold up against physical hits.
+[resistance]
+# Damage from physical attacks is divided by this. Fire and magic are not resisted.
+damage = 1.5
+# Knockback is divided by this. 1 turns knockback resistance off.
+knockback = 2.0
+```
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `affectMagmaCubes` | `true` | Whether magma cubes get the same changes. |
+| `health.smallSlimes` | `2.0` | Health multiplier for slimes of size 1 and 2. |
+| `health.largeSlimes` | `1.5` | Health multiplier for slimes of size 3 and up. |
+| `health.rareSlimes` | `1.25` | Health multiplier for rare slimes, on top of their bigger size. |
+| `resistance.damage` | `1.5` | Damage from anything that isn't a weakness is divided by this. `1` turns it off. |
+| `resistance.knockback` | `2.0` | Knockback is divided by this. `1` turns it off. |
+| `boost.strength` | `1.35` | Attack damage multiplier. `1` turns it off. |
+| `boost.weakness` | `1.3` | Multiplier for damage in the weakness tag. `1` makes it normal damage. |
+| `rareSlime.chance` | `0.5` | Percent chance (0 to 100) for a new slime to be a rare slime. `0` turns them off. |
+| `rareSlime.size` | `6` | Size of rare slimes, from 1 to 127. |
+
+**Changing the weaknesses:** the damage types slimes are weak to come from the damage type tag `improved_slimes:slime_weaknesses`. A datapack can replace it, for example to make slimes weak to explosions instead of magic, with `data/improved_slimes/tags/damage_type/slime_weaknesses.json`:
+
+```json
+{
+  "replace": true,
+  "values": ["#minecraft:is_fire", "#minecraft:is_explosion"]
+}
+```
+
+<a name="compatibility"></a>
+<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+
+- **Modded slimes:** anything built on the vanilla slime gets the same changes, so slime variants from other mods become tougher too.
+- **Other mods that change slime stats:** the boosts are multipliers on a slime's base stats, so they stack with modifiers from other mods instead of overwriting them.
+- **Damage and combat mods:** the damage change goes through each loader's damage event (via Balm), and damage types from other mods are resisted unless you add them to the weakness tag.
+
+Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/ImprovedSlimes/issues).
+
+<a name="faq"></a>
+<img src="branding/headers/faq.png" alt="FAQ" width="100%">
+
+**Does it work on slimes that already exist?**
+Yes. Slimes pick up the changes the next time their chunk loads.
+
+**Does reloading a chunk make slimes stronger every time?**
+No. Older versions of the mod had that bug; the boosts are now attribute modifiers that are replaced each time, never stacked.
+
+**What happens if I remove the mod?**
+New slimes are vanilla again. Slimes that already exist keep the boosts that are saved on them until they die or despawn.
+
+**Can I turn off the rare slime?**
+Set `rareSlime.chance` to `0`.
+
+<a name="building-from-source"></a>
+<img src="branding/headers/building.png" alt="Building from source" width="100%">
+
+Gradle needs Java 21 or newer to run. The mod itself is compiled for the `java_version` in [`gradle.properties`](gradle.properties) (21 for Minecraft 1.21.1, 17 for 1.20.1), and Gradle downloads that JDK by itself if you don't have it.
+
+```bash
+git clone https://github.com/ISenseHostility/ImprovedSlimes.git
+cd ImprovedSlimes
+./gradlew build
+```
+
+The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/libs`.
+
+**Branches:** every Minecraft version has its own branch (`1.20.1`, `1.21.1`). Versions follow Minecraft: `21.1.x` is for Minecraft 1.21.1, `20.1.x` for 1.20.1.
+
+**Releasing:** the [Publish Release](.github/workflows/publish-release.yml) workflow bumps the version, tags it, builds every loader and uploads the jars to CurseForge and Modrinth. It needs the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and a site is skipped while its project ID is missing from `gradle.properties`.
+
+**Project layout**
+
+| Path | What's in it |
+| --- | --- |
+| [`common/`](common) | Shared code: the slime changes, the config, the weakness tag and the translations |
+| [`fabric/`](fabric) | Fabric entrypoint |
+| [`forge/`](forge) | Forge entrypoint |
+| [`neoforge/`](neoforge) | NeoForge entrypoint (Minecraft 1.21.1 only) |
+| [`branding/`](branding) | Logo, banner, headers, badges and infographic, rendered from code |
+
+<a name="support"></a>
+<img src="branding/headers/support.png" alt="Support" width="100%">
+
+Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/ImprovedSlimes/issues). Please include your Minecraft version, mod loader and a log if something crashed.
+
+Improved Slimes is © 2023-2026 ISenseHostility, all rights reserved. See [LICENSE](LICENSE).
+
+<img src="branding/footer.png" alt="Stay bouncy!" width="100%">

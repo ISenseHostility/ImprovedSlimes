@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Improved Slimes: footer</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 208px; }
+  .center { position: absolute; left: 0; width: 1600px; top: 30px; text-align: center; }
+  .wordmark { font-size: 96px; --o: 6px; }
+  .sub {
+    position: absolute; left: 0; width: 1600px; top: 130px; text-align: center;
+    font: 500 28px/1 'Pixelify Sans', sans-serif; color: var(--mist-dim);
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink);
+  }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="center"><div class="wordmark">
+      <span class="back">Stay bouncy!</span>
+      <span class="front"><i class="slimy">Stay bouncy!</i></span>
+    </div></div>
+    <div class="sub">Bring a torch. And maybe a potion of harming.</div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, fireflies, shadow, ready } = PX;
+  const W = 200, H = 26, SCALE = 8;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  vGradient(c, 0, 0, W, H, [C.n1, C.n2, C.n3, C.n4]);
+  const inside = frame(c, W, H, 3, C.ink, null);
+  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+
+  fireflies(c, 2, 2, W - 4, H - 8, 60, 99, (x) => x > 40 && x < 160);
+
+  // Water along the bottom, with a muddy bank on the left.
+  for (let x = 1; x < W - 1; x++) for (let y = 22; y < H - 1; y++) {
+    if (!inner(x, y)) continue;
+    const bank = x < 34;
+    px(c, x, y, bank ? (y === 22 ? C.lilyLight : y === 23 ? C.lily : C.mud) : (y === 22 ? C.waterLight : C.water));
+  }
+  draw(c, S.lilyPad(9), 168, 21);
+  draw(c, S.lilyPad(7), 184, 22);
+  draw(c, S.cattail(10), 36, 13);
+
+  // A family of slimes bouncing home along the bank.
+  glow(c, 16, 14, 12, [C.n2, C.n3], (x, y) => inner(x, y) && y < 22);
+  shadow(c, 10, 21, 12, C.lily);
+  draw(c, S.slime(11, 10), 5, 10);
+  draw(c, S.slime(7, 6), 18, 6);
+  draw(c, S.slime(5, 4, { mood: 'sleepy' }), 27, 16);
+  // Motion lines under the one mid-bounce.
+  [[19, 14], [22, 15], [25, 14]].forEach(([x, y]) => px(c, x, y, C.n5));
+  draw(c, S.slime(6, 5), 170, 15);
+  draw(c, S.bubble(1), 25, 3);
+
+  frame(c, W, H, 3, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

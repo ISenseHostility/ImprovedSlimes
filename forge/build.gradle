@@ -1,0 +1,87 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers = [at.absolutePath]
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+        server {
+            server()
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+apply from: rootProject.file('repositories.gradle')
+apply from: 'dependencies.gradle'
+
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+// Forge 1.20.1 runs on SRG names: the jar that gets published is the reobfuscated one.
+jar.finalizedBy('reobfJar')
+
+tasks.register('curseforge', TaskPublishCurseForge) {
+    dependsOn('build')
+    description = 'Publishes the Forge build to CurseForge.'
+    group = 'publishing'
+
+    apiToken = findProperty('curseforge.api_key') ?: System.getenv('CURSEFORGE_TOKEN') ?: 'none'
+
+    def projectId = findProperty('curseforge_project_id')
+    onlyIf { projectId }
+    if (projectId) {
+        def mainFile = upload(projectId, reobfJar.archiveFile)
+        mainFile.displayName = "${mod_name} v${version} Forge"
+        mainFile.changelog = rootProject.file('CHANGELOG.md').text
+        mainFile.changelogType = 'markdown'
+        mainFile.releaseType = 'release'
+        mainFile.addModLoader('Forge')
+        mainFile.addRequirement('balm')
+        minecraft_versions.split(',').each { mainFile.addGameVersion(it.trim()) }
+        mainFile.addJavaVersion("Java ${java_version}")
+        findProperty('curseforge_environments')?.split(',')?.each { mainFile.addEnvironment(it.trim()) }
+    }
+}
+
+modrinth {
+    token = findProperty('modrinth.token') ?: System.getenv('MODRINTH_TOKEN') ?: 'none'
+    projectId = findProperty('modrinth_project_id') ?: 'unset'
+    versionName = "${mod_name} v${version} Forge"
+    versionType = 'release'
+    versionNumber = "${version}+forge-${minecraft_version}"
+    uploadFile = reobfJar
+    changelog = rootProject.file('CHANGELOG.md').text
+    syncBodyFrom = rootProject.file('modpage.md').text
+    gameVersions = minecraft_versions.split(',').collect { it.trim() }
+    loaders = ['forge']
+    dependencies {
+        required.project 'balm'
+    }
+}
+
+tasks.named('modrinth') {
+    dependsOn('build')
+    onlyIf { findProperty('modrinth_project_id') }
+}

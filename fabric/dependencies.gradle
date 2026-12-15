@@ -1,0 +1,8 @@
+dependencies {
+    modImplementation("net.blay09.mods:balm-fabric:${balm_version}") {
+        changing = balm_version.contains('SNAPSHOT')
+        // Balm's 1.20.1 POM lists internal and optional artifacts that aren't published (shared-bridge, energy, kuma).
+        // Balm bundles what it needs inside its jar, so only Balm itself is needed here.
+        transitive = false
+    }
+}

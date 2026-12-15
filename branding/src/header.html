@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Improved Slimes: section header</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 160px; }
+  .title { position: absolute; left: 200px; top: 26px; }
+  .wordmark { font-size: 100px; --o: 6px; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back"></span>
+      <span class="front"><i class="slimy"></i></span>
+    </div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, compose, S, frame, scaled, fireflies, ready, param } = PX;
+  const W = 200, H = 20, SCALE = 8;
+  const title = param('title', 'Section');
+  const iconName = param('icon', 'slime');
+  document.querySelector('.back').textContent = title;
+  document.querySelector('.front i').textContent = title;
+
+  document.fonts.ready.then(paint);
+
+  function paint() {
+    const art = canvas(W, H);
+    const c = art.getContext('2d');
+    vGradient(c, 0, 0, W, H, [C.n4, C.n3, C.n2]);
+    const inside = frame(c, W, H, 3, C.ink, null);
+
+    // Bevel: a misty top edge, a deep shadow at the bottom.
+    for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.n6); px(c, x, H - 2, C.n1); }
+
+    // Fireflies to the right of the title, and a slime family hopping home.
+    const titleEnd = Math.ceil((200 + document.querySelector('.title').offsetWidth) / SCALE) + 6;
+    fireflies(c, titleEnd, 3, W - 34 - titleEnd, H - 7, Math.max(0, W - 34 - titleEnd) * 0.3, title.length * 31 + 5);
+    draw(c, S.slime(11, 10), W - 18, H - 14);
+    draw(c, S.slime(8, 7), W - 30, H - 11);
+    draw(c, S.bubble(1), W - 30, 4);
+    draw(c, S.bubble(1), W - 22, 2);
+
+    // Icon slot on the left.
+    const icons = {
+      slime: () => S.slime(13, 12),
+      star: () => S.star(),
+      shield: () => S.shield(),
+      crown: () => S.crown(true),
+      gear: () => S.gear(15),
+      puzzle: () => S.puzzle(),
+      question: () => S.question(),
+      hammer: () => S.hammer(),
+      bubble: () => S.speech(),
+      book: () => S.book(),
+      arrow: () => {
+        const a = S.arrow(), t = S.tray();
+        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, 0]]);
+      },
+    };
+    const spr = icons[iconName]();
+    const slot = { x: 3, y: 1, w: 18, h: 18 };
+    glow(c, slot.x + slot.w / 2, slot.y + slot.h / 2, 11, [C.n4, C.n5], (x, y) => inside(x, y) && y > 1 && y < H - 2);
+    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2), slot.y + Math.floor((slot.h - spr.h) / 2));
+
+    frame(c, W, H, 3, C.ink, null);
+    document.getElementById('art').prepend(scaled(art, SCALE));
+    ready();
+  }
+</script>
+</body>
+</html>
