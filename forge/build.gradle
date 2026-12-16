@@ -7,9 +7,8 @@ plugins {
     id 'com.modrinth.minotaur'
 }
 
+// Minecraft 26.1 and up ships without obfuscation, so there are no mappings to set.
 minecraft {
-    mappings channel: 'official', version: minecraft_version
-
     runs {
         configureEach {
             workingDir.convention layout.projectDirectory.dir('runs')
@@ -46,6 +45,9 @@ sourceSets.each {
     it.java.destinationDirectory = dir
 }
 
+// The Minecraft versions the Forge jar is tagged with, when they differ from the other loaders'.
+def forgeMinecraftVersions = (findProperty('forge_minecraft_versions') ?: minecraft_versions).split(',').collect { it.trim() }
+
 tasks.register('curseforge', TaskPublishCurseForge) {
     dependsOn('build')
     description = 'Publishes the Forge build to CurseForge.'
@@ -63,7 +65,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.releaseType = 'release'
         mainFile.addModLoader('Forge')
         mainFile.addRequirement('balm')
-        minecraft_versions.split(',').each { mainFile.addGameVersion(it.trim()) }
+        forgeMinecraftVersions.each { mainFile.addGameVersion(it) }
         mainFile.addJavaVersion("Java ${java_version}")
         findProperty('curseforge_environments')?.split(',')?.each { mainFile.addEnvironment(it.trim()) }
     }
@@ -74,11 +76,11 @@ modrinth {
     projectId = findProperty('modrinth_project_id') ?: 'unset'
     versionName = "${mod_name} v${version} Forge"
     versionType = 'release'
-    versionNumber = "${version}+forge-${minecraft_version}"
+    versionNumber = "${version}+forge"
     uploadFile = jar
     changelog = rootProject.file('CHANGELOG.md').text
     syncBodyFrom = rootProject.file('modpage.md').text
-    gameVersions = minecraft_versions.split(',').collect { it.trim() }
+    gameVersions = forgeMinecraftVersions
     loaders = ['forge']
     dependencies {
         required.project 'balm'

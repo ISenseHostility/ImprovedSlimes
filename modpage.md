@@ -24,7 +24,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 - **⚔️ Stronger hits:** slimes deal 35% more damage.
 - **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
 - **👑 A rare slime:** a 0.5% chance for any slime to spawn as Bob, a size 6 giant.
-- **🌋 Magma cubes too:** they're slimes as far as the game is concerned, and they come along for the ride. One setting turns that off.
+- **🌋 Magma cubes too:** the slime's fiery cousins come along for the ride. One setting turns that off.
 - **⚙️ Every number is a setting:** health, resistances, damage, the rare slime's chance and size, all in one config file.
 - **🧪 Datapack friendly:** which damage counts as a weakness is a damage type tag you can change.
 - **♻️ Safe for existing worlds:** no new blocks, items or entities, and changing the config updates slimes that already exist.
@@ -53,7 +53,7 @@ Every slime that spawns has a **0.5% chance** to become a rare slime. Rare slime
 
 ![Installation](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/installation.png)
 
-1. Install [Fabric](https://fabricmc.net/use/) or [Forge](https://files.minecraftforge.net/) (Minecraft 1.20.1 or 1.21.1), or [NeoForge](https://neoforged.net/) (Minecraft 1.21.1).
+1. Install [Fabric](https://fabricmc.net/use/) (Minecraft 1.20.1, 1.21.1 or 26.1 to 26.4), [NeoForge](https://neoforged.net/) (1.21.1 or 26.1 to 26.4) or [Forge](https://files.minecraftforge.net/) (1.20.1, 1.21.1, 26.1.1, 26.1.2, 26.3 or 26.4). The 26.1 download works on 26.1, 26.1.1 and 26.1.2.
 2. Download [**Balm**](https://modrinth.com/mod/balm) (required on every loader) and, on Fabric, [**Fabric API**](https://modrinth.com/mod/fabric-api).
 3. Put Improved Slimes and its dependencies in your `mods` folder.
 4. Playing multiplayer? Install it on the server and on every client.
@@ -98,6 +98,9 @@ New slimes are vanilla again. Slimes that already exist keep the boosts that are
 
 **Can I turn off the rare slime?**
 Set `rareSlime.chance` to `0`.
+
+**Why can't I use Forge on Minecraft 26.1 or 26.2?**
+Improved Slimes is built on Balm. Balm's Forge builds for 26.1 crash on start (26.1.1 and 26.1.2 are fine), and Balm has no Forge build for 26.2 at all. Use NeoForge or Fabric there.
 
 **Does it need to be on the server?**
 Yes. In multiplayer, install it on the server and on every client.

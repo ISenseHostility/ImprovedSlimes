@@ -68,7 +68,7 @@ modrinth {
     projectId = findProperty('modrinth_project_id') ?: 'unset'
     versionName = "${mod_name} v${version} NeoForge"
     versionType = 'release'
-    versionNumber = "${version}+neoforge-${minecraft_version}"
+    versionNumber = "${version}+neoforge"
     uploadFile = jar
     changelog = rootProject.file('CHANGELOG.md').text
     syncBodyFrom = rootProject.file('modpage.md').text

@@ -3,10 +3,9 @@ package tech.jarno.improved_slimes.util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -38,9 +37,9 @@ public final class SlimeImprovements {
     private static final String RARE_SLIME_NAME_KEY = "improved_slimes.rare_slime.name";
     private static final String RARE_SLIME_NAME_FALLBACK = "Bob";
 
-    private static final ResourceLocation HEALTH_BOOST = ImprovedSlimes.id("health_boost");
-    private static final ResourceLocation ATTACK_BOOST = ImprovedSlimes.id("attack_boost");
-    private static final ResourceLocation KNOCKBACK_RESISTANCE = ImprovedSlimes.id("knockback_resistance");
+    private static final Identifier HEALTH_BOOST = ImprovedSlimes.id("health_boost");
+    private static final Identifier ATTACK_BOOST = ImprovedSlimes.id("attack_boost");
+    private static final Identifier KNOCKBACK_RESISTANCE = ImprovedSlimes.id("knockback_resistance");
 
     /** Slimes of this size and up count as large. Natural slimes are size 1, 2 or 4. */
     private static final int LARGE_SLIME_SIZE = 3;
@@ -91,16 +90,16 @@ public final class SlimeImprovements {
     }
 
     public static boolean isRare(Slime slime) {
-        return slime.getTags().contains(RARE_TAG);
+        return slime.entityTags().contains(RARE_TAG);
     }
 
     private static boolean rollRareSlime(Slime slime, ImprovedSlimesConfig config) {
-        final double chance = Mth.clamp(config.rareSlime.chance, 0, 100);
+        final double chance = Math.clamp(config.rareSlime.chance, 0, 100);
         return chance > 0 && slime.getRandom().nextDouble() * 100 < chance;
     }
 
     private static void makeRare(Slime slime, ImprovedSlimesConfig config) {
-        slime.setSize(Mth.clamp(config.rareSlime.size, 1, 127), false);
+        slime.setSize(Math.clamp(config.rareSlime.size, Slime.MIN_SIZE, Slime.MAX_SIZE), false);
         slime.addTag(RARE_TAG);
         if (!slime.hasCustomName()) {
             // The fallback is shown to players who don't have the mod installed.
@@ -135,12 +134,12 @@ public final class SlimeImprovements {
         }
     }
 
-    private static void setMultiplier(Slime slime, Holder<Attribute> attribute, ResourceLocation id, double multiplier) {
+    private static void setMultiplier(Slime slime, Holder<Attribute> attribute, Identifier id, double multiplier) {
         setModifier(slime, attribute, id, multiplier - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
     /** Replaces our modifier on the attribute, or removes it if the amount is 0. */
-    private static void setModifier(Slime slime, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+    private static void setModifier(Slime slime, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation) {
         final AttributeInstance instance = slime.getAttribute(attribute);
         if (instance == null) {
             return;

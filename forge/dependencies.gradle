@@ -1,8 +1,7 @@
 dependencies {
     implementation("net.blay09.mods:balm-forge:${balm_version}") {
         changing = balm_version.contains('SNAPSHOT')
-        // Balm lists JEI and its own Forge build as runtime dependencies; neither is needed here.
-        exclude group: 'mezz.jei'
+        // Balm lists its own Forge build as a dependency; the one set up by ForgeGradle is used instead.
         exclude group: 'net.minecraftforge', module: 'forge'
     }
 }

@@ -4,7 +4,8 @@ plugins {
 }
 
 base {
-    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+    // The version already starts with the Minecraft version (26.1.0.x is for 26.1), so it is left out of the name.
+    archivesName = "${mod_id}-${project.name}"
 }
 
 java {
@@ -78,6 +79,8 @@ processResources {
             'group'                         : project.group, // Else we target the task's group.
             'minecraft_version'             : minecraft_version,
             'minecraft_version_range'       : minecraft_version_range,
+            'fabric_minecraft_version_range': findProperty('fabric_minecraft_version_range') ?: minecraft_version,
+            'forge_minecraft_version_range' : findProperty('forge_minecraft_version_range') ?: minecraft_version_range,
             'forge_version_range'           : findProperty('forge_version_range') ?: '',
             'forge_loader_version_range'    : findProperty('forge_loader_version_range') ?: '',
             'neoforge_version_range'        : findProperty('neoforge_version_range') ?: '',

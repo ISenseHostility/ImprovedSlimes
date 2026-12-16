@@ -36,7 +36,7 @@ const badges = [
   ['neoforge', 'loader', { loader: 'neoforge' }],
   ['requires-balm', 'requires', { name: 'Balm' }],
   ['requires-fabric-api', 'requires', { name: 'Fabric API' }],
-  ['minecraft', 'minecraft', { name: 'Minecraft 1.20.1 · 1.21.1' }],
+  ['minecraft', 'minecraft', { name: 'Minecraft 1.20.1 · 1.21.1 · 26.x' }],
 ];
 
 const jobs = [

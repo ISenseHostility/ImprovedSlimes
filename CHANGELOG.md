@@ -1,5 +1,14 @@
 # Changelog
 
+## 26.1.0.1
+
+The first release for Minecraft 26.1. One download runs on 26.1, 26.1.1 and 26.1.2.
+
+- Same features and settings as the 1.21.1 release below. Your `config/improved_slimes-common.toml` carries over.
+- Needs Java 25, like Minecraft 26.1 itself.
+- On Forge it runs on 26.1.1 and 26.1.2 only: Balm's Forge builds for 26.1 crash on start.
+- Works with every Balm build for 26.1. Some of them ignore changed damage on Forge and NeoForge, so on those loaders the mod changes damage through the loader's own damage event.
+
 ## 21.1.1
 
 The first release for Minecraft 1.21.1, rebuilt from the ground up for Fabric, Forge and NeoForge on top of [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).

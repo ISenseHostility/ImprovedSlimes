@@ -1,30 +1,42 @@
 package tech.jarno.improved_slimes;
 
-import net.blay09.mods.balm.api.config.BalmConfig;
-import net.blay09.mods.balm.api.event.BalmEvents;
-import net.blay09.mods.balm.api.event.EntityAddedEvent;
-import net.blay09.mods.balm.api.event.LivingDamageEvent;
-import net.blay09.mods.balm.api.module.BalmModule;
-import net.minecraft.resources.ResourceLocation;
+import net.blay09.mods.balm.platform.config.BalmConfig;
+import net.blay09.mods.balm.platform.event.callback.EntityCallback;
+import net.blay09.mods.balm.platform.event.callback.LivingEntityCallback;
+import net.blay09.mods.balm.platform.module.BalmModule;
+import net.minecraft.resources.Identifier;
 import tech.jarno.improved_slimes.event.GameEvents;
 
 public class ImprovedSlimes implements BalmModule {
 
     public static final String MOD_ID = "improved_slimes";
 
-    /** Balm's config registry, handed to us in {@link #registerConfig}. Works the same on every Balm version. */
+    /** Balm's config registry, handed to us in {@link #registerConfig}. */
     private static BalmConfig balmConfig;
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    private final boolean useBalmDamageEvent;
+
+    /**
+     * @param useBalmDamageEvent whether damage is changed through Balm's damage event. Forge and NeoForge pass false and
+     *                           call {@link GameEvents#onLivingDamage} from their own damage event instead, because the
+     *                           Balm builds for Minecraft 26.1 and 26.1.1 drop the changed amount on those loaders.
+     */
+    public ImprovedSlimes(boolean useBalmDamageEvent) {
+        this.useBalmDamageEvent = useBalmDamageEvent;
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public static ImprovedSlimesConfig config() {
-        return balmConfig.getActiveConfig(ImprovedSlimesConfig.class);
+        final ImprovedSlimesConfig config = balmConfig.getActiveConfig(ImprovedSlimesConfig.class);
+        // Balm loads the config as soon as it's registered, so this only happens if that failed.
+        return config != null ? config : new ImprovedSlimesConfig();
     }
 
     @Override
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id("common");
     }
 
@@ -35,8 +47,10 @@ public class ImprovedSlimes implements BalmModule {
     }
 
     @Override
-    public void registerEvents(BalmEvents events) {
-        events.onEvent(EntityAddedEvent.class, GameEvents::onEntityAdded);
-        events.onEvent(LivingDamageEvent.class, GameEvents::onLivingDamage);
+    public void initialize() {
+        EntityCallback.AddedToLevel.EVENT.register(GameEvents::onEntityAdded);
+        if (useBalmDamageEvent) {
+            LivingEntityCallback.Damage.Before.EVENT.register(GameEvents::onLivingDamage);
+        }
     }
 }

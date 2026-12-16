@@ -1,7 +1,5 @@
 dependencies {
-    modImplementation("net.blay09.mods:balm-fabric:${balm_version}") {
+    implementation("net.blay09.mods:balm-fabric:${balm_version}") {
         changing = balm_version.contains('SNAPSHOT')
-        // Balm lists JEI as a runtime dependency; it is optional and not needed here.
-        exclude group: 'mezz.jei'
     }
 }

@@ -5,7 +5,7 @@
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/721551?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=132a22&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/improved-slimes)
 [![Modrinth downloads](https://img.shields.io/modrinth/dt/improved-slimes?style=for-the-badge&logo=modrinth&logoColor=white&label=Modrinth&labelColor=132a22&color=1bb35f)](https://modrinth.com/mod/improved-slimes)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/ImprovedSlimes?style=for-the-badge&label=Release&labelColor=132a22&color=72c74d)](https://github.com/ISenseHostility/ImprovedSlimes/tags)
-[![Minecraft 1.20.1 · 1.21.1](https://img.shields.io/badge/Minecraft-1.20.1%20%C2%B7%201.21.1-72c74d?style=for-the-badge&labelColor=132a22)](#installation)
+[![Minecraft 1.20.1 · 1.21.1 · 26.x](https://img.shields.io/badge/Minecraft-1.20.1%20%C2%B7%201.21.1%20%C2%B7%2026.x-72c74d?style=for-the-badge&labelColor=132a22)](#installation)
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-ffcf3f?style=for-the-badge&labelColor=132a22)](LICENSE)
 
 <a href="https://www.curseforge.com/minecraft/mc-mods/improved-slimes"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
@@ -14,7 +14,7 @@
 <a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
 <a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
 <a href="https://neoforged.net/"><img src="branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
-<a href="#installation"><img src="branding/badges/minecraft.png" alt="Made for Minecraft 1.20.1 and 1.21.1" height="40"></a>
+<a href="#installation"><img src="branding/badges/minecraft.png" alt="Made for Minecraft 1.20.1, 1.21.1 and 26.x" height="40"></a>
 <br>
 <a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="branding/badges/requires-balm.png" alt="Requires Balm" height="40"></a>
 <a href="https://modrinth.com/mod/fabric-api"><img src="branding/badges/requires-fabric-api.png" alt="Requires Fabric API (Fabric only)" height="40"></a>
@@ -39,7 +39,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 - **⚔️ Stronger hits:** slimes deal 35% more damage.
 - **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
 - **👑 A rare slime:** a 0.5% chance for any slime to spawn as Bob, a size 6 giant.
-- **🌋 Magma cubes too:** they're slimes as far as the game is concerned, and they come along for the ride. One setting turns that off.
+- **🌋 Magma cubes too:** the slime's fiery cousins come along for the ride. One setting turns that off.
 - **⚙️ Every number is a setting:** health, resistances, damage, the rare slime's chance and size, all in one config file.
 - **🧪 Datapack friendly:** which damage counts as a weakness is a damage type tag you can change.
 - **♻️ Safe for existing worlds:** no new blocks, items or entities. The boosts are attribute modifiers that are replaced, never stacked, every time a slime loads, so changing the config updates slimes that already exist.
@@ -77,9 +77,13 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 
 | Loader | Minecraft | Also needs |
 | --- | --- | --- |
-| [Fabric](https://fabricmc.net/use/) | 1.20.1, 1.21.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
-| [Forge](https://files.minecraftforge.net/) | 1.20.1, 1.21.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
-| [NeoForge](https://neoforged.net/) | 1.21.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| [Fabric](https://fabricmc.net/use/) | 1.20.1, 1.21.1, 26.1 to 26.4 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| [NeoForge](https://neoforged.net/) | 1.21.1, 26.1 to 26.4 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| [Forge](https://files.minecraftforge.net/) | 1.20.1, 1.21.1, 26.1.1, 26.1.2, 26.3, 26.4 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+
+The 26.1 download works on 26.1, 26.1.1 and 26.1.2 (on Forge, only 26.1.1 and 26.1.2). Each other version has its own download, so pick the one that matches your game. There is no Forge download for 26.2, because Balm has no Forge build for it.
+
+Minecraft 26.1 and up runs on Java 25. The Minecraft launcher brings its own; for a server, install Java 25.
 
 For multiplayer, install it on the server and on every client.
 
@@ -150,7 +154,7 @@ knockback = 2.0
 
 - **Modded slimes:** anything built on the vanilla slime gets the same changes, so slime variants from other mods become tougher too.
 - **Other mods that change slime stats:** the boosts are multipliers on a slime's base stats, so they stack with modifiers from other mods instead of overwriting them.
-- **Damage and combat mods:** the damage change goes through each loader's damage event (via Balm), and damage types from other mods are resisted unless you add them to the weakness tag.
+- **Damage and combat mods:** the damage change goes through each loader's own damage event (Balm's on Fabric), and damage types from other mods are resisted unless you add them to the weakness tag.
 
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/ImprovedSlimes/issues).
 
@@ -169,10 +173,13 @@ New slimes are vanilla again. Slimes that already exist keep the boosts that are
 **Can I turn off the rare slime?**
 Set `rareSlime.chance` to `0`.
 
+**Why can't I use Forge on Minecraft 26.1 or 26.2?**
+Improved Slimes is built on Balm. Balm's Forge builds for 26.1 crash on start (26.1.1 and 26.1.2 are fine), and Balm has no Forge build for 26.2 at all. Use NeoForge or Fabric there.
+
 <a name="building-from-source"></a>
 <img src="branding/headers/building.png" alt="Building from source" width="100%">
 
-Gradle needs Java 21 or newer to run. The mod itself is compiled for the `java_version` in [`gradle.properties`](gradle.properties) (21 for Minecraft 1.21.1, 17 for 1.20.1), and Gradle downloads that JDK by itself if you don't have it.
+Gradle needs Java 25 to run on the 26.x branches (Fabric Loom requires it) and Java 21 on the 1.21.1 and 1.20.1 branches. The mod itself is compiled for the `java_version` in [`gradle.properties`](gradle.properties) (25 for Minecraft 26.x, 21 for 1.21.1, 17 for 1.20.1), and Gradle downloads that JDK by itself if you don't have it.
 
 ```bash
 git clone https://github.com/ISenseHostility/ImprovedSlimes.git
@@ -182,7 +189,7 @@ cd ImprovedSlimes
 
 The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/libs`.
 
-**Branches:** every Minecraft version has its own branch (`1.20.1`, `1.21.1`). Versions follow Minecraft: `21.1.x` is for Minecraft 1.21.1, `20.1.x` for 1.20.1.
+**Branches:** every Minecraft version has its own branch (`1.20.1`, `1.21.1`, `26.1`, `26.2`, `26.3`, `26.4`). The `26.1` branch covers 26.1, 26.1.1 and 26.1.2. Versions follow Minecraft: `26.4.0.x` is for Minecraft 26.4, `26.1.0.x` for 26.1 to 26.1.2, `21.1.x` for 1.21.1 and `20.1.x` for 1.20.1.
 
 **Releasing:** the [Publish Release](.github/workflows/publish-release.yml) workflow bumps the version, tags it, builds every loader and uploads the jars to CurseForge and Modrinth. It needs the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and a site is skipped while its project ID is missing from `gradle.properties`.
 
@@ -192,8 +199,8 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 | --- | --- |
 | [`common/`](common) | Shared code: the slime changes, the config, the weakness tag and the translations |
 | [`fabric/`](fabric) | Fabric entrypoint |
-| [`forge/`](forge) | Forge entrypoint |
-| [`neoforge/`](neoforge) | NeoForge entrypoint (Minecraft 1.21.1 only) |
+| [`forge/`](forge) | Forge entrypoint (not on the `26.2` branch) |
+| [`neoforge/`](neoforge) | NeoForge entrypoint (Minecraft 1.21.1 and up) |
 | [`branding/`](branding) | Logo, banner, headers, badges and infographic, rendered from code |
 
 <a name="support"></a>
