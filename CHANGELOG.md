@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.4.0.1
+
+The first release for Minecraft 26.4, on Fabric, Forge and NeoForge.
+
+- Same features and settings as the 26.3 release. On NeoForge the config file is still `config/improved_slimes-local.toml`.
+
 ## 26.3.0.1
 
 The first release for Minecraft 26.3, on Fabric, Forge and NeoForge.
