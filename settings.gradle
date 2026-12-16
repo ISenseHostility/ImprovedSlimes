@@ -45,5 +45,4 @@ plugins {
 
 rootProject.name = 'ImprovedSlimes'
 
-// Balm has no Forge build for Minecraft 26.2, so there is no Forge module here.
-include('common', 'fabric', 'neoforge')
+include('common', 'fabric', 'forge', 'neoforge')

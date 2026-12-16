@@ -1,5 +1,14 @@
 # Changelog
 
+## 26.3.0.1
+
+The first release for Minecraft 26.3, on Fabric, Forge and NeoForge.
+
+- Same features and settings as the 26.2 release.
+- Forge is back: Balm has a Forge build for 26.3 again.
+- On NeoForge it needs Balm 26.3.0.3 or newer. Older Balm builds for 26.3 crash on NeoForge 26.3.0.37 and newer.
+- On NeoForge the config file is now `config/improved_slimes-local.toml`, because NeoForge renamed its config types in 26.3. Copy your settings over from `improved_slimes-common.toml`.
+
 ## 26.2.0.1
 
 The first release for Minecraft 26.2, on Fabric and NeoForge. There is no Forge download, because Balm has no Forge build for 26.2.

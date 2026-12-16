@@ -60,7 +60,7 @@ Every slime that spawns has a **0.5% chance** to become a rare slime. Rare slime
 
 ![Configuration](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/configuration.png)
 
-The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. Changes apply to every slime the next time it loads.
+The config file is created the first time you start the game, at `config/improved_slimes-common.toml` (on NeoForge for Minecraft 26.3 and up, `config/improved_slimes-local.toml`). Changes apply to every slime the next time it loads.
 
 | Option | Default | What it does |
 | --- | --- | --- |

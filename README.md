@@ -90,7 +90,7 @@ For multiplayer, install it on the server and on every client.
 <a name="configuration"></a>
 <img src="branding/headers/configuration.png" alt="Configuration" width="100%">
 
-The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. Changes apply to every slime the next time it loads. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
+The config file is created the first time you start the game, at `config/improved_slimes-common.toml` (on NeoForge for Minecraft 26.3 and up, `config/improved_slimes-local.toml`). Changes apply to every slime the next time it loads. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
 
 ```toml
 # Whether magma cubes get the same changes as slimes.
