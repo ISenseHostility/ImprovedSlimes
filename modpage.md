@@ -99,6 +99,9 @@ New slimes are vanilla again. Slimes that already exist keep the boosts that are
 **Can I turn off the rare slime?**
 Set `rareSlime.chance` to `0`.
 
+**Are sulfur cubes affected?**
+No. Only slimes and magma cubes get the changes.
+
 **Why can't I use Forge on Minecraft 26.1 or 26.2?**
 Improved Slimes is built on Balm. Balm's Forge builds for 26.1 crash on start (26.1.1 and 26.1.2 are fine), and Balm has no Forge build for 26.2 at all. Use NeoForge or Fabric there.
 

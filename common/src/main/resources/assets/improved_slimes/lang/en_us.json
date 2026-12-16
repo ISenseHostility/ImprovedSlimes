@@ -5,7 +5,7 @@
   "config.improved_slimes.common.title": "Improved Slimes",
   "config.improved_slimes": "Improved Slimes",
   "config.improved_slimes.affectMagmaCubes": "Affect magma cubes",
-  "config.improved_slimes.affectMagmaCubes.tooltip": "Whether magma cubes get the same changes. The game treats them as a kind of slime.",
+  "config.improved_slimes.affectMagmaCubes.tooltip": "Whether magma cubes get the same changes as slimes.",
   "config.improved_slimes.health": "Health",
   "config.improved_slimes.health.smallSlimes": "Small slimes",
   "config.improved_slimes.health.smallSlimes.tooltip": "Health multiplier for small slimes (size 1 and 2).",

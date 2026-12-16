@@ -3,14 +3,14 @@ package tech.jarno.improved_slimes.event;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.level.Level;
 import tech.jarno.improved_slimes.util.SlimeImprovements;
 
 public class GameEvents {
 
     public static void onEntityAdded(Level level, Entity entity) {
-        if (level.isClientSide() || !(entity instanceof Slime slime)) {
+        if (level.isClientSide() || !(entity instanceof AbstractCubeMob slime) || !SlimeImprovements.isSlime(slime)) {
             return;
         }
 
@@ -18,7 +18,8 @@ public class GameEvents {
     }
 
     public static float onLivingDamage(LivingEntity entity, DamageSource source, float amount) {
-        if (!(entity instanceof Slime slime) || slime.level().isClientSide() || !SlimeImprovements.isAffected(slime)) {
+        if (!(entity instanceof AbstractCubeMob slime) || !SlimeImprovements.isSlime(slime)
+                || slime.level().isClientSide() || !SlimeImprovements.isAffected(slime)) {
             return amount;
         }
 

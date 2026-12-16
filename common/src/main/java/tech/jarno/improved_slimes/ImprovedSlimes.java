@@ -18,8 +18,9 @@ public class ImprovedSlimes implements BalmModule {
 
     /**
      * @param useBalmDamageEvent whether damage is changed through Balm's damage event. Forge and NeoForge pass false and
-     *                           call {@link GameEvents#onLivingDamage} from their own damage event instead, because the
-     *                           Balm builds for Minecraft 26.1 and 26.1.1 drop the changed amount on those loaders.
+     *                           call {@link GameEvents#onLivingDamage} from their own damage event instead. Balm's builds
+     *                           for Minecraft 26.1 and 26.1.1 drop the changed amount on those loaders, and the loader's
+     *                           own event does the same job on every version.
      */
     public ImprovedSlimes(boolean useBalmDamageEvent) {
         this.useBalmDamageEvent = useBalmDamageEvent;

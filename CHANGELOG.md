@@ -1,5 +1,13 @@
 # Changelog
 
+## 26.2.0.1
+
+The first release for Minecraft 26.2, on Fabric and NeoForge. There is no Forge download, because Balm has no Forge build for 26.2.
+
+- Same features and settings as the 26.1 release.
+- Magma cubes are no longer a kind of slime in 26.2, so the mod now picks them out itself. `affectMagmaCubes` works as before.
+- Sulfur cubes, new in 26.2, are left alone.
+
 ## 26.1.0.1
 
 The first release for Minecraft 26.1. One download runs on 26.1, 26.1.1 and 26.1.2.

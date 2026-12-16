@@ -12,8 +12,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.MagmaCube;
-import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import tech.jarno.improved_slimes.ImprovedSlimes;
 import tech.jarno.improved_slimes.ImprovedSlimesConfig;
 
@@ -49,12 +50,20 @@ public final class SlimeImprovements {
     private SlimeImprovements() {
     }
 
-    public static boolean isAffected(Slime slime) {
+    /**
+     * Whether this cube mob is one the mod knows: a slime or a magma cube. Since Minecraft 26.2, magma cubes are no
+     * longer a kind of slime: both are cube mobs, like the sulfur cube, which is left alone.
+     */
+    public static boolean isSlime(AbstractCubeMob mob) {
+        return mob instanceof Slime || mob instanceof MagmaCube;
+    }
+
+    public static boolean isAffected(AbstractCubeMob slime) {
         return !(slime instanceof MagmaCube) || ImprovedSlimes.config().affectMagmaCubes;
     }
 
     /** Called whenever a slime is added to a level: on spawn, and every time its chunk loads. */
-    public static void apply(Slime slime) {
+    public static void apply(AbstractCubeMob slime) {
         if (!isAffected(slime)) {
             removeModifiers(slime);
             return;
@@ -89,17 +98,17 @@ public final class SlimeImprovements {
         return amount / (float) Math.max(MIN_FACTOR, config.resistance.damage);
     }
 
-    public static boolean isRare(Slime slime) {
+    public static boolean isRare(AbstractCubeMob slime) {
         return slime.entityTags().contains(RARE_TAG);
     }
 
-    private static boolean rollRareSlime(Slime slime, ImprovedSlimesConfig config) {
+    private static boolean rollRareSlime(AbstractCubeMob slime, ImprovedSlimesConfig config) {
         final double chance = Math.clamp(config.rareSlime.chance, 0, 100);
         return chance > 0 && slime.getRandom().nextDouble() * 100 < chance;
     }
 
-    private static void makeRare(Slime slime, ImprovedSlimesConfig config) {
-        slime.setSize(Math.clamp(config.rareSlime.size, Slime.MIN_SIZE, Slime.MAX_SIZE), false);
+    private static void makeRare(AbstractCubeMob slime, ImprovedSlimesConfig config) {
+        slime.setSize(Math.clamp(config.rareSlime.size, AbstractCubeMob.MIN_SIZE, AbstractCubeMob.MAX_SIZE), false);
         slime.addTag(RARE_TAG);
         if (!slime.hasCustomName()) {
             // The fallback is shown to players who don't have the mod installed.
@@ -107,7 +116,7 @@ public final class SlimeImprovements {
         }
     }
 
-    private static void applyModifiers(Slime slime, ImprovedSlimesConfig config) {
+    private static void applyModifiers(AbstractCubeMob slime, ImprovedSlimesConfig config) {
         final double health;
         if (isRare(slime)) {
             health = config.health.rareSlimes;
@@ -125,7 +134,7 @@ public final class SlimeImprovements {
         setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 1 - 1 / knockbackDivisor, AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static void removeModifiers(Slime slime) {
+    private static void removeModifiers(AbstractCubeMob slime) {
         setModifier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 0, AttributeModifier.Operation.ADD_VALUE);
@@ -134,12 +143,12 @@ public final class SlimeImprovements {
         }
     }
 
-    private static void setMultiplier(Slime slime, Holder<Attribute> attribute, Identifier id, double multiplier) {
+    private static void setMultiplier(AbstractCubeMob slime, Holder<Attribute> attribute, Identifier id, double multiplier) {
         setModifier(slime, attribute, id, multiplier - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
     /** Replaces our modifier on the attribute, or removes it if the amount is 0. */
-    private static void setModifier(Slime slime, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation) {
+    private static void setModifier(AbstractCubeMob slime, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation) {
         final AttributeInstance instance = slime.getAttribute(attribute);
         if (instance == null) {
             return;

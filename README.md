@@ -93,7 +93,7 @@ For multiplayer, install it on the server and on every client.
 The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. Changes apply to every slime the next time it loads. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
 
 ```toml
-# Whether magma cubes get the same changes. The game treats them as a kind of slime.
+# Whether magma cubes get the same changes as slimes.
 affectMagmaCubes = true
 
 # How hard slimes hit, and how much their weaknesses hurt.
@@ -172,6 +172,9 @@ New slimes are vanilla again. Slimes that already exist keep the boosts that are
 
 **Can I turn off the rare slime?**
 Set `rareSlime.chance` to `0`.
+
+**Are sulfur cubes affected?**
+No. Only slimes and magma cubes get the changes.
 
 **Why can't I use Forge on Minecraft 26.1 or 26.2?**
 Improved Slimes is built on Balm. Balm's Forge builds for 26.1 crash on start (26.1.1 and 26.1.2 are fine), and Balm has no Forge build for 26.2 at all. Use NeoForge or Fabric there.

@@ -6,7 +6,7 @@ import net.blay09.mods.balm.platform.config.reflection.Config;
 @Config(ImprovedSlimes.MOD_ID)
 public class ImprovedSlimesConfig {
 
-    @Comment("Whether magma cubes get the same changes. The game treats them as a kind of slime.")
+    @Comment("Whether magma cubes get the same changes as slimes.")
     public boolean affectMagmaCubes = true;
 
     @Comment("How much health slimes get, as a multiple of their normal health.")
