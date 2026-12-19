@@ -2,24 +2,14 @@
 
 ## 20.1.0.1
 
-### Fixed
-
-- Any new slime could become Bob, including slimes from spawn eggs, spawners and `/summon`, and slimes that split off a bigger slime: one big slime gave up to 20 more chances at a Bob, and Bob's children could turn into new Bobs. Now only slimes that spawn naturally can.
-- Bob could spawn stuck in a cave wall, because the game only checks for room at the slime's normal size. He's now made as big as fits where he spawns, up to `rareSlime.size`. A slime that can't grow at all stays an ordinary slime.
-- A 0 for a health multiplier or `resistance.damage` still left slimes with almost no health or made them take a hundred times the damage. These settings now can't go below 0.1.
-
-### Changed
-
-- When a health setting changes, slimes that already exist keep the same share of their health instead of the same number of hearts. Slimes don't heal, so raising a health multiplier used to leave every existing slime hurt.
-
-## 20.1.1
-
 The first release for Minecraft 1.20.1, rebuilt from the ground up for Fabric and Forge on top of [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 
 ### New
 
 - Runs on Fabric and Forge. Balm is now required (and Fabric API on Fabric).
 - Every number is a setting in `config/improved_slimes-common.toml`: separate health multipliers for small, large and rare slimes, damage and knockback resistance, attack strength, the weakness multiplier, and the rare slime's chance and size.
+- Changing a health setting updates slimes that already exist, and they keep the same share of their health.
+- Only slimes that spawn naturally can become Bob. Slimes from spawn eggs, spawners and `/summon`, and slimes that split off a bigger slime, keep their size. Bob is made as big as fits where he spawns, up to `rareSlime.size`, so he can't get stuck in a cave wall.
 - New `affectMagmaCubes` option. Magma cubes are a kind of slime to the game, so they were always affected; now you can turn that off.
 - The damage types slimes are weak to are a damage type tag, `improved_slimes:slime_weaknesses`, that datapacks can change. By default it covers every kind of fire (including fireballs and lava) and both direct and indirect magic (splash potions, poison).
 - New icon, banner and mod pages.
@@ -31,7 +21,7 @@ The first release for Minecraft 1.20.1, rebuilt from the ground up for Fabric an
 - The large slime health setting was stored under the same key as the small slime setting, so both used the same value and small slimes never got their double health.
 - The rare slime chance was 1%, not the advertised 0.5%.
 - The knockback reduction checked the previous hit's damage type instead of the current one, and only recognised a few fire types. Knockback resistance is now a normal knockback resistance boost.
-- Setting a resistance to 0 in the config divided by zero and made slimes die to any hit. Config values are now kept in safe ranges.
+- Setting a resistance to 0 in the config divided by zero and made slimes die to any hit. Config values are now kept in safe ranges: health multipliers and `resistance.damage` can't go below 0.1.
 - Rare slimes replaced names given with a name tag or a named spawn egg. Named slimes now keep their name.
 - Players without the mod's language file saw a raw translation key instead of the rare slime's name. They now see "Bob".
 - The config file was read by hand and never registered with the mod loader. It's now a regular Balm config.
