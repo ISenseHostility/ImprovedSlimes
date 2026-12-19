@@ -25,4 +25,13 @@ public class GameEvents {
 
         return SlimeImprovements.adjustDamage(source, amount);
     }
+
+    public static boolean onLivingDeath(LivingEntity entity, DamageSource source, float amount) {
+        if (entity instanceof AbstractCubeMob slime && SlimeImprovements.isSlime(slime) && !slime.level().isClientSide()) {
+            SlimeImprovements.onDeath(slime);
+        }
+
+        // Never stops the death, only watches it.
+        return true;
+    }
 }
