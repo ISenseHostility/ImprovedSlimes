@@ -1,5 +1,17 @@
 # Changelog
 
+## 20.1.0.1
+
+### Fixed
+
+- Any new slime could become Bob, including slimes from spawn eggs, spawners and `/summon`, and slimes that split off a bigger slime: one big slime gave up to 20 more chances at a Bob, and Bob's children could turn into new Bobs. Now only slimes that spawn naturally can.
+- Bob could spawn stuck in a cave wall, because the game only checks for room at the slime's normal size. He's now made as big as fits where he spawns, up to `rareSlime.size`. A slime that can't grow at all stays an ordinary slime.
+- A 0 for a health multiplier or `resistance.damage` still left slimes with almost no health or made them take a hundred times the damage. These settings now can't go below 0.1.
+
+### Changed
+
+- When a health setting changes, slimes that already exist keep the same share of their health instead of the same number of hearts. Slimes don't heal, so raising a health multiplier used to leave every existing slime hurt.
+
 ## 20.1.1
 
 The first release for Minecraft 1.20.1, rebuilt from the ground up for Fabric and Forge on top of [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).

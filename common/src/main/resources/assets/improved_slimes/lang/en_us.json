@@ -25,7 +25,7 @@
   "config.improved_slimes.boost.weakness.tooltip": "Damage from fire and magic is multiplied by this.",
   "config.improved_slimes.rareSlime": "Rare slime",
   "config.improved_slimes.rareSlime.chance": "Chance (%)",
-  "config.improved_slimes.rareSlime.chance.tooltip": "Chance, in percent (0 to 100), that a newly spawned slime becomes a rare slime.",
+  "config.improved_slimes.rareSlime.chance.tooltip": "Chance, in percent (0 to 100), that a naturally spawned slime becomes a rare slime.",
   "config.improved_slimes.rareSlime.size": "Size",
-  "config.improved_slimes.rareSlime.size.tooltip": "Size of rare slimes (1 to 127). The biggest natural slime is size 4."
+  "config.improved_slimes.rareSlime.size.tooltip": "Size of rare slimes (1 to 127). The biggest natural slime is size 4. A rare slime that wouldn't fit where it spawns is made as big as fits."
 }

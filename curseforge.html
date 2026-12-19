@@ -24,7 +24,7 @@
 <li><strong>🪨 Hard to push around:</strong> knockback is cut in half, so you can't just juggle a slime away.</li>
 <li><strong>⚔️ Stronger hits:</strong> slimes deal 35% more damage.</li>
 <li><strong>🔥 Weak to fire and magic:</strong> fire, lava, fireballs, harming and poison do 30% <em>more</em> damage, and skip the damage reduction entirely.</li>
-<li><strong>👑 A rare slime:</strong> a 0.5% chance for any slime to spawn as Bob, a size 6 giant.</li>
+<li><strong>👑 A rare slime:</strong> a 0.5% chance for a naturally spawned slime to become Bob, a size 6 giant.</li>
 <li><strong>🌋 Magma cubes too:</strong> they're slimes as far as the game is concerned, and they come along for the ride. One setting turns that off.</li>
 <li><strong>⚙️ Every number is a setting:</strong> health, resistances, damage, the rare slime's chance and size, all in one config file.</li>
 <li><strong>🧪 Datapack friendly:</strong> which damage counts as a weakness is a damage type tag you can change.</li>
@@ -50,11 +50,12 @@
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/rare-slime.png" alt="Meet Bob" width="800" /></p>
 
-<p>Every slime that spawns has a <strong>0.5% chance</strong> to become a rare slime. Rare slimes are <strong>size 6</strong>, bigger than any slime the game spawns on its own, get <strong>×1.25 health</strong> on top of that bigger size, and they're all called <strong>Bob</strong>.</p>
+<p>Every slime that spawns naturally has a <strong>0.5% chance</strong> to become a rare slime. Rare slimes are <strong>size 6</strong>, bigger than any slime the game spawns on its own, get <strong>×1.25 health</strong> on top of that bigger size, and they're all called <strong>Bob</strong>.</p>
 
 <ul>
-<li>A slime that already has a name (from a name tag or a named spawn egg) keeps it.</li>
-<li>When Bob dies, he splits like any slime, and his little ones inherit the name.</li>
+<li>Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or <code>/summon</code> keep the size they were given.</li>
+<li>Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. A slime that can't grow at all stays an ordinary slime.</li>
+<li>When Bob dies, he splits like any slime. His little ones inherit the name, but they're ordinary slimes.</li>
 </ul>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/installation.png" alt="Installation" width="800" /></p>
@@ -83,10 +84,12 @@
 <tr><td><code>resistance.knockback</code></td><td>2.0</td><td>Knockback is divided by this. <code>1</code> turns it off.</td></tr>
 <tr><td><code>boost.strength</code></td><td>1.35</td><td>Attack damage multiplier. <code>1</code> turns it off.</td></tr>
 <tr><td><code>boost.weakness</code></td><td>1.3</td><td>Multiplier for damage in the weakness tag. <code>1</code> makes it normal damage.</td></tr>
-<tr><td><code>rareSlime.chance</code></td><td>0.5</td><td>Percent chance (0 to 100) for a new slime to be a rare slime. <code>0</code> turns them off.</td></tr>
-<tr><td><code>rareSlime.size</code></td><td>6</td><td>Size of rare slimes, from 1 to 127.</td></tr>
+<tr><td><code>rareSlime.chance</code></td><td>0.5</td><td>Percent chance (0 to 100) for a naturally spawned slime to be a rare slime. <code>0</code> turns them off.</td></tr>
+<tr><td><code>rareSlime.size</code></td><td>6</td><td>Size of rare slimes, from 1 to 127. A rare slime is made smaller if it wouldn't fit where it spawns.</td></tr>
 </tbody>
 </table>
+
+<p>Health multipliers and <code>resistance.damage</code> can't go below 0.1, so a 0 can't leave slimes with almost no health or make them take a hundred times the damage.</p>
 
 <p><strong>Changing the weaknesses:</strong> the damage types slimes are weak to come from the damage type tag <code>improved_slimes:slime_weaknesses</code> (<code>#minecraft:is_fire</code>, <code>minecraft:magic</code> and <code>minecraft:indirect_magic</code> by default). A datapack can replace it, for example to make slimes weak to explosions instead of magic.</p>
 

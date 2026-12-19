@@ -49,10 +49,10 @@ public class ImprovedSlimesConfig {
     }
 
     public static class RareSlime {
-        @Comment("Chance, in percent (0 to 100), that a newly spawned slime becomes a rare slime.")
+        @Comment("Chance, in percent (0 to 100), that a naturally spawned slime becomes a rare slime.")
         public double chance = 0.5;
 
-        @Comment("Size of rare slimes (1 to 127). The biggest natural slime is size 4.")
+        @Comment("Size of rare slimes (1 to 127). The biggest natural slime is size 4. A rare slime that wouldn't fit where it spawns is made as big as fits.")
         public int size = 6;
     }
 }
