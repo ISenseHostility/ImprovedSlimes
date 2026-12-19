@@ -6,7 +6,11 @@ import net.blay09.mods.balm.api.event.EntityAddedEvent;
 import net.blay09.mods.balm.api.event.LivingDamageEvent;
 import net.blay09.mods.balm.api.module.BalmModule;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import tech.jarno.improved_slimes.event.GameEvents;
+
+import java.util.function.Function;
 
 public class ImprovedSlimes implements BalmModule {
 
@@ -14,6 +18,16 @@ public class ImprovedSlimes implements BalmModule {
 
     /** Balm's config registry, handed to us in {@link #registerConfig}. Works the same on every Balm version. */
     private static BalmConfig balmConfig;
+    /** How the loader tells why a mob spawned, handed to us by the loader's entrypoint. */
+    private static Function<Mob, MobSpawnType> spawnReasons = mob -> null;
+
+    /**
+     * @param spawnReasons why a mob spawned, as the game told it in {@code finalizeSpawn}, or null if it didn't. Forge
+     *                     and NeoForge keep track of it themselves; on Fabric a mixin does.
+     */
+    public ImprovedSlimes(Function<Mob, MobSpawnType> spawnReasons) {
+        ImprovedSlimes.spawnReasons = spawnReasons;
+    }
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
@@ -21,6 +35,10 @@ public class ImprovedSlimes implements BalmModule {
 
     public static ImprovedSlimesConfig config() {
         return balmConfig.getActiveConfig(ImprovedSlimesConfig.class);
+    }
+
+    public static MobSpawnType spawnReason(Mob mob) {
+        return spawnReasons.apply(mob);
     }
 
     @Override

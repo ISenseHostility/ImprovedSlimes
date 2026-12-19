@@ -9,6 +9,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -23,8 +24,9 @@ import tech.jarno.improved_slimes.ImprovedSlimesConfig;
  * <p>
  * The stat boosts are permanent attribute modifiers with fixed ids. They are saved with the slime and re-applied
  * (replaced, never stacked) each time the slime is added to a level, so reloading a chunk can't buff a slime twice
- * and config changes reach slimes that already exist. The one-off parts (the rare slime roll and healing to full)
- * only happen the first time, which is remembered with an entity tag.
+ * and config changes reach slimes that already exist. When a boost changes a slime's max health, the slime keeps the
+ * same share of its health. The rare slime roll only happens once, for slimes that spawned naturally, which is
+ * remembered with an entity tag.
  */
 public final class SlimeImprovements {
 
@@ -44,8 +46,11 @@ public final class SlimeImprovements {
 
     /** Slimes of this size and up count as large. Natural slimes are size 1, 2 or 4. */
     private static final int LARGE_SLIME_SIZE = 3;
-    /** Lower bound for multipliers and divisors, so a config value of 0 can't kill slimes or divide by zero. */
-    private static final double MIN_FACTOR = 0.01;
+    /**
+     * Lower bound for health multipliers and the damage resistance. A value of 0 would otherwise leave slimes with
+     * almost no health or multiply the damage they take by a hundred.
+     */
+    private static final double MIN_FACTOR = 0.1;
 
     private SlimeImprovements() {
     }
@@ -54,24 +59,31 @@ public final class SlimeImprovements {
         return !(slime instanceof MagmaCube) || ImprovedSlimes.config().affectMagmaCubes;
     }
 
-    /** Called whenever a slime is added to a level: on spawn, and every time its chunk loads. */
+    /** Called whenever a slime is added to a level: on spawn, when it splits off a bigger slime, and every time its chunk loads. */
     public static void apply(Slime slime) {
-        if (!isAffected(slime)) {
+        final float oldMaxHealth = slime.getMaxHealth();
+        final float healthShare = oldMaxHealth > 0 ? Mth.clamp(slime.getHealth() / oldMaxHealth, 0.0F, 1.0F) : 1;
+        boolean firstTime = false;
+
+        if (isAffected(slime)) {
+            final ImprovedSlimesConfig config = ImprovedSlimes.config();
+            // addTag only returns true the first time, so the rare roll never repeats.
+            firstTime = slime.addTag(IMPROVED_TAG);
+            if (firstTime && spawnedNaturally(slime) && rollRareSlime(slime, config)) {
+                makeRare(slime, config);
+            }
+            applyModifiers(slime, config);
+        } else {
             removeModifiers(slime);
-            return;
         }
 
-        final ImprovedSlimesConfig config = ImprovedSlimes.config();
-        // addTag only returns true the first time, so the one-off changes below never repeat.
-        final boolean firstTime = slime.addTag(IMPROVED_TAG);
-        if (firstTime && rollRareSlime(slime, config)) {
-            makeRare(slime, config);
-        }
-
-        applyModifiers(slime, config);
-
-        if (firstTime || slime.getHealth() > slime.getMaxHealth()) {
-            slime.setHealth(slime.getMaxHealth());
+        // Keep the slime's share of its health when its max health changes: a config change shouldn't leave slimes
+        // hurt (they don't heal).
+        final float maxHealth = slime.getMaxHealth();
+        if (firstTime) {
+            slime.setHealth(maxHealth);
+        } else if (maxHealth != oldMaxHealth) {
+            slime.setHealth(healthShare * maxHealth);
         }
     }
 
@@ -94,18 +106,53 @@ public final class SlimeImprovements {
         return slime.getTags().contains(RARE_TAG);
     }
 
+    /**
+     * Only slimes the game spawned on its own can become rare. Spawn eggs, spawners, commands and slimes that split
+     * off a bigger slime keep the size they were given.
+     */
+    private static boolean spawnedNaturally(Slime slime) {
+        final MobSpawnType reason = ImprovedSlimes.spawnReason(slime);
+        return reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
+    }
+
     private static boolean rollRareSlime(Slime slime, ImprovedSlimesConfig config) {
         final double chance = Mth.clamp(config.rareSlime.chance, 0, 100);
         return chance > 0 && slime.getRandom().nextDouble() * 100 < chance;
     }
 
     private static void makeRare(Slime slime, ImprovedSlimesConfig config) {
-        slime.setSize(Mth.clamp(config.rareSlime.size, 1, 127), false);
+        if (!resizeToFit(slime, Mth.clamp(config.rareSlime.size, Slime.MIN_SIZE, Slime.MAX_SIZE))) {
+            return;
+        }
+
         slime.addTag(RARE_TAG);
         if (!slime.hasCustomName()) {
             // The fallback is shown to players who don't have the mod installed.
             slime.setCustomName(Component.translatableWithFallback(RARE_SLIME_NAME_KEY, RARE_SLIME_NAME_FALLBACK));
         }
+    }
+
+    /**
+     * Grows the slime to the target size, or to the biggest size below it that fits where the slime stands: slimes
+     * spawn in caves, and the game only checked that the slime fits at its normal size. Returns false, and leaves the
+     * slime as it was, if it wouldn't fit at any size bigger than it already is.
+     */
+    private static boolean resizeToFit(Slime slime, int targetSize) {
+        final int originalSize = slime.getSize();
+        if (targetSize <= originalSize) {
+            slime.setSize(targetSize, true);
+            return true;
+        }
+
+        for (int size = targetSize; size > originalSize; size--) {
+            slime.setSize(size, true);
+            if (slime.level().noCollision(slime)) {
+                return true;
+            }
+        }
+
+        slime.setSize(originalSize, true);
+        return false;
     }
 
     private static void applyModifiers(Slime slime, ImprovedSlimesConfig config) {
@@ -130,9 +177,6 @@ public final class SlimeImprovements {
         setModifier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 0, AttributeModifier.Operation.ADD_VALUE);
-        if (slime.getHealth() > slime.getMaxHealth()) {
-            slime.setHealth(slime.getMaxHealth());
-        }
     }
 
     private static void setMultiplier(Slime slime, Holder<Attribute> attribute, ResourceLocation id, double multiplier) {
