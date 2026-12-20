@@ -23,7 +23,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 - **🪨 Hard to push around:** knockback is cut in half, so you can't just juggle a slime away.
 - **⚔️ Stronger hits:** slimes deal 35% more damage.
 - **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
-- **👑 A rare slime:** a 0.5% chance for any slime to spawn as Bob, a size 6 giant.
+- **👑 A rare slime:** a 0.5% chance for a naturally spawned slime to become Bob, a size 6 giant.
 - **🌋 Magma cubes too:** the slime's fiery cousins come along for the ride. One setting turns that off.
 - **⚙️ Every number is a setting:** health, resistances, damage, the rare slime's chance and size, all in one config file.
 - **🧪 Datapack friendly:** which damage counts as a weakness is a damage type tag you can change.
@@ -46,10 +46,11 @@ Whenever a slime takes damage, the mod checks what hit it:
 
 ![Meet Bob](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/rare-slime.png)
 
-Every slime that spawns has a **0.5% chance** to become a rare slime. Rare slimes are **size 6**, bigger than any slime the game spawns on its own, get **×1.25 health** on top of that bigger size, and they're all called **Bob**.
+Every slime that spawns naturally has a **0.5% chance** to become a rare slime. Rare slimes are **size 6**, bigger than any slime the game spawns on its own, get **×1.25 health** on top of that bigger size, and they're all called **Bob**.
 
-- A slime that already has a name (from a name tag or a named spawn egg) keeps it.
-- When Bob dies, he splits like any slime, and his little ones inherit the name.
+- Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or `/summon` keep the size they were given.
+- Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. A slime that can't grow at all stays an ordinary slime.
+- When Bob dies, he splits like any slime. His little ones inherit the name, but they're ordinary slimes.
 
 ![Installation](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/installation.png)
 
@@ -72,8 +73,10 @@ The config file is created the first time you start the game, at `config/improve
 | `resistance.knockback` | `2.0` | Knockback is divided by this. `1` turns it off. |
 | `boost.strength` | `1.35` | Attack damage multiplier. `1` turns it off. |
 | `boost.weakness` | `1.3` | Multiplier for damage in the weakness tag. `1` makes it normal damage. |
-| `rareSlime.chance` | `0.5` | Percent chance (0 to 100) for a new slime to be a rare slime. `0` turns them off. |
-| `rareSlime.size` | `6` | Size of rare slimes, from 1 to 127. |
+| `rareSlime.chance` | `0.5` | Percent chance (0 to 100) for a naturally spawned slime to be a rare slime. `0` turns them off. |
+| `rareSlime.size` | `6` | Size of rare slimes, from 1 to 127. A rare slime is made smaller if it wouldn't fit where it spawns. |
+
+Health multipliers and `resistance.damage` can't go below 0.1, so a 0 can't leave slimes with almost no health or make them take a hundred times the damage.
 
 **Changing the weaknesses:** the damage types slimes are weak to come from the damage type tag `improved_slimes:slime_weaknesses` (`#minecraft:is_fire`, `minecraft:magic` and `minecraft:indirect_magic` by default). A datapack can replace it, for example to make slimes weak to explosions instead of magic.
 
