@@ -1,5 +1,20 @@
 # Changelog
 
+## 26.3.0.2
+
+### Fixed
+
+- Slimes that split off a bigger slime only had their normal health: the extra health was added without filling it up. They now start at full health, so small slimes really get their double health.
+- Bob's children counted as rare slimes, so they got the rare slime's health multiplier instead of the one for their size. They still inherit his name, but they're ordinary slimes now.
+- Any new slime could become Bob, including slimes from spawn eggs, spawners and `/summon`. Now only slimes that spawn naturally can.
+- Bob could spawn stuck in a cave wall, because the game only checks for room at the slime's normal size. He's now made as big as fits where he spawns, up to `rareSlime.size`. A slime that can't grow at all stays an ordinary slime.
+- A 0 for a health multiplier or `resistance.damage` still left slimes with almost no health or made them take a hundred times the damage. These settings now go down to 0.1, and every setting has a range that the config screen enforces.
+- Magma cubes, which have armor, took different damage on NeoForge than on Fabric and Forge, because NeoForge changed the damage before armor. Every loader now changes it after armor.
+
+### Changed
+
+- When a health setting changes, slimes that already exist keep the same share of their health instead of the same number of hearts. Slimes don't heal, so raising a health multiplier used to leave every existing slime hurt.
+
 ## 26.3.0.1
 
 The first release for Minecraft 26.3, on Fabric, Forge and NeoForge.
