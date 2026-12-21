@@ -1,5 +1,16 @@
 # Changelog
 
+## 26.1.0.3
+
+### Added
+
+- An `enabled` setting, on by default. Turn it off and load your world before removing the mod: slimes lose their boosts as they load, so none are left boosted after you uninstall. While it's off the mod changes nothing: slimes have their normal stats, take normal damage and no rare slimes spawn. Rare slimes that already exist keep their size and name.
+
+### Changed
+
+- Config changes reach slimes that are loaded right away, instead of when their chunk loads again. That happens when you save the config screen, and on Forge and NeoForge also when you save the config file. A Fabric server still reads the file only when it starts.
+- A slime that gets the boosts for the first time keeps its share of health, as it does on every later change, instead of being healed to full. Slimes that were hurt before you installed the mod stay hurt.
+
 ## 26.1.0.2
 
 ### Fixed

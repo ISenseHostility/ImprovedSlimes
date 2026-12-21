@@ -1,6 +1,8 @@
 package tech.jarno.improved_slimes;
 
+import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.platform.config.BalmConfig;
+import net.blay09.mods.balm.platform.event.callback.ConfigCallback;
 import net.blay09.mods.balm.platform.event.callback.EntityCallback;
 import net.blay09.mods.balm.platform.event.callback.LivingEntityCallback;
 import net.blay09.mods.balm.platform.module.BalmModule;
@@ -18,6 +20,8 @@ public class ImprovedSlimes implements BalmModule {
 
     /** Balm's config registry, handed to us in {@link #registerConfig}. */
     private static BalmConfig balmConfig;
+    /** The id of our config, to tell its reloads apart from other mods'. */
+    private static @Nullable Identifier configId;
     /** How the loader tells why a mob spawned, handed to us by the loader's entrypoint. */
     private static Function<Mob, @Nullable EntitySpawnReason> spawnReasons = mob -> null;
 
@@ -58,13 +62,18 @@ public class ImprovedSlimes implements BalmModule {
     @Override
     public void registerConfig(BalmConfig config) {
         balmConfig = config;
-        config.registerConfig(ImprovedSlimesConfig.class);
+        configId = config.registerConfig(ImprovedSlimesConfig.class).identifier();
     }
 
     @Override
     public void initialize() {
         EntityCallback.AddedToLevel.EVENT.register(GameEvents::onEntityAdded);
         LivingEntityCallback.Death.Before.EVENT.register(GameEvents::onLivingDeath);
+        ConfigCallback.Reloaded.EVENT.register(schema -> {
+            if (schema.identifier().equals(configId)) {
+                GameEvents.onConfigReloaded(Balm.platform().server());
+            }
+        });
         if (useBalmDamageEvent) {
             LivingEntityCallback.Damage.Before.EVENT.register(GameEvents::onLivingDamage);
         }
