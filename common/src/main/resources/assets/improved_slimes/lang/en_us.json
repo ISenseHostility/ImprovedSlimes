@@ -4,6 +4,8 @@
   "config.improved_slimes.title": "Improved Slimes",
   "config.improved_slimes.common.title": "Improved Slimes",
   "config.improved_slimes": "Improved Slimes",
+  "config.improved_slimes.enabled": "Enabled",
+  "config.improved_slimes.enabled.tooltip": "Whether the mod changes slimes at all. Turn this off and load your world before removing the mod: slimes lose their boosts as they load, so none are left boosted.",
   "config.improved_slimes.affectMagmaCubes": "Affect magma cubes",
   "config.improved_slimes.affectMagmaCubes.tooltip": "Whether magma cubes get the same changes as slimes.",
   "config.improved_slimes.health": "Health",

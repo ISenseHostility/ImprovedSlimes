@@ -1,11 +1,17 @@
 package tech.jarno.improved_slimes.event;
 
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 import tech.jarno.improved_slimes.util.SlimeImprovements;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class GameEvents {
 
@@ -15,6 +21,31 @@ public class GameEvents {
         }
 
         SlimeImprovements.apply(slime);
+    }
+
+    /**
+     * Brings every loaded slime up to date with a reloaded config, so changes don't wait for chunks to reload. Forge
+     * and NeoForge reload the config from their file watcher's thread and config screens save on the client's thread,
+     * so the slimes are changed on the server's thread. Without a server (a client playing on someone else's server),
+     * there's nothing to do.
+     */
+    public static void onConfigReloaded(@Nullable MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+
+        server.execute(() -> {
+            final List<AbstractCubeMob> slimes = new ArrayList<>();
+            for (ServerLevel level : server.getAllLevels()) {
+                for (Entity entity : level.getAllEntities()) {
+                    if (entity instanceof AbstractCubeMob slime && SlimeImprovements.isSlime(slime) && slime.isAlive()) {
+                        slimes.add(slime);
+                    }
+                }
+            }
+
+            slimes.forEach(SlimeImprovements::apply);
+        });
     }
 
     public static float onLivingDamage(LivingEntity entity, DamageSource source, float amount) {
