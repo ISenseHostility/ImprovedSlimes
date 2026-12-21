@@ -1,9 +1,18 @@
 package tech.jarno.improved_slimes.event;
 
+import net.blay09.mods.balm.api.Balm;
+import net.blay09.mods.balm.api.event.ConfigReloadedEvent;
 import net.blay09.mods.balm.api.event.EntityAddedEvent;
 import net.blay09.mods.balm.api.event.LivingDamageEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Slime;
 import tech.jarno.improved_slimes.util.SlimeImprovements;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class GameEvents {
 
@@ -13,6 +22,39 @@ public class GameEvents {
         }
 
         SlimeImprovements.apply(slime);
+    }
+
+    /**
+     * Brings every loaded slime up to date with a reloaded config, so changes don't wait for chunks to reload. Forge
+     * and NeoForge reload the config from their file watcher's thread and config screens save on the client's thread,
+     * so the slimes are changed on the server's thread. Without a server (a client playing on someone else's server),
+     * there's nothing to do.
+     *
+     * @param configId the id of our config, to tell its reloads apart from other mods'
+     */
+    public static void onConfigReloaded(ConfigReloadedEvent event, ResourceLocation configId) {
+        // Every Balm version names the config that was reloaded, but the event can be made without one.
+        if (event.getSchema() != null && !event.getSchema().identifier().equals(configId)) {
+            return;
+        }
+
+        final MinecraftServer server = Balm.getHooks().getServer();
+        if (server == null) {
+            return;
+        }
+
+        server.execute(() -> {
+            final List<Slime> slimes = new ArrayList<>();
+            for (ServerLevel level : server.getAllLevels()) {
+                for (Entity entity : level.getAllEntities()) {
+                    if (entity instanceof Slime slime && slime.isAlive()) {
+                        slimes.add(slime);
+                    }
+                }
+            }
+
+            slimes.forEach(SlimeImprovements::apply);
+        });
     }
 
     public static void onLivingDamage(LivingDamageEvent event) {

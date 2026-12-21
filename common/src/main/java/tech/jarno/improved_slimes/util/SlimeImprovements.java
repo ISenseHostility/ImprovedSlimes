@@ -23,10 +23,11 @@ import tech.jarno.improved_slimes.ImprovedSlimesConfig;
  * Everything Improved Slimes changes about a slime.
  * <p>
  * The stat boosts are permanent attribute modifiers with fixed ids. They are saved with the slime and re-applied
- * (replaced, never stacked) each time the slime is added to a level, so reloading a chunk can't buff a slime twice
- * and config changes reach slimes that already exist. When a boost changes a slime's max health, the slime keeps the
- * same share of its health. The rare slime roll only happens once, for slimes that spawned naturally, which is
- * remembered with an entity tag.
+ * (replaced, never stacked) each time the slime is added to a level and when the config is reloaded, so reloading a
+ * chunk can't buff a slime twice and config changes reach slimes that already exist. When a boost changes a slime's
+ * max health, the slime keeps the same share of its health. While the mod is turned off in the config, the boosts are
+ * removed instead. The rare slime roll only happens once, for slimes that spawned naturally, which is remembered with
+ * an entity tag.
  */
 public final class SlimeImprovements {
 
@@ -55,21 +56,24 @@ public final class SlimeImprovements {
     private SlimeImprovements() {
     }
 
+    /** Whether the mod changes this slime: it's on in the config, and the slime isn't a magma cube that is left alone. */
     public static boolean isAffected(Slime slime) {
-        return !(slime instanceof MagmaCube) || ImprovedSlimes.config().affectMagmaCubes;
+        final ImprovedSlimesConfig config = ImprovedSlimes.config();
+        return config.enabled && (!(slime instanceof MagmaCube) || config.affectMagmaCubes);
     }
 
-    /** Called whenever a slime is added to a level: on spawn, when it splits off a bigger slime, and every time its chunk loads. */
+    /**
+     * Called whenever a slime is added to a level (on spawn, when it splits off a bigger slime, and every time its
+     * chunk loads) and for every loaded slime when the config is reloaded.
+     */
     public static void apply(Slime slime) {
         final float oldMaxHealth = slime.getMaxHealth();
         final float healthShare = oldMaxHealth > 0 ? Mth.clamp(slime.getHealth() / oldMaxHealth, 0.0F, 1.0F) : 1;
-        boolean firstTime = false;
 
         if (isAffected(slime)) {
             final ImprovedSlimesConfig config = ImprovedSlimes.config();
             // addTag only returns true the first time, so the rare roll never repeats.
-            firstTime = slime.addTag(IMPROVED_TAG);
-            if (firstTime && spawnedNaturally(slime) && rollRareSlime(slime, config)) {
+            if (slime.addTag(IMPROVED_TAG) && spawnedNaturally(slime) && rollRareSlime(slime, config)) {
                 makeRare(slime, config);
             }
             applyModifiers(slime, config);
@@ -77,12 +81,11 @@ public final class SlimeImprovements {
             removeModifiers(slime);
         }
 
-        // Keep the slime's share of its health when its max health changes: a config change shouldn't leave slimes
-        // hurt (they don't heal).
+        // Keep the slime's share of its health when its max health changes. A new slime, or one fresh from a split,
+        // is at full health, so it starts at its full boosted health. A config change shouldn't leave slimes hurt
+        // (they don't heal), and turning the mod off shouldn't leave them with more health than they can have.
         final float maxHealth = slime.getMaxHealth();
-        if (firstTime) {
-            slime.setHealth(maxHealth);
-        } else if (maxHealth != oldMaxHealth) {
+        if (maxHealth != oldMaxHealth) {
             slime.setHealth(healthShare * maxHealth);
         }
     }

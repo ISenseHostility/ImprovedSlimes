@@ -2,6 +2,7 @@ package tech.jarno.improved_slimes;
 
 import net.blay09.mods.balm.api.config.BalmConfig;
 import net.blay09.mods.balm.api.event.BalmEvents;
+import net.blay09.mods.balm.api.event.ConfigReloadedEvent;
 import net.blay09.mods.balm.api.event.EntityAddedEvent;
 import net.blay09.mods.balm.api.event.LivingDamageEvent;
 import net.blay09.mods.balm.api.module.BalmModule;
@@ -18,6 +19,8 @@ public class ImprovedSlimes implements BalmModule {
 
     /** Balm's config registry, handed to us in {@link #registerConfig}. Works the same on every Balm version. */
     private static BalmConfig balmConfig;
+    /** The id of our config, to tell its reloads apart from other mods'. */
+    private static ResourceLocation configId;
     /** How the loader tells why a mob spawned, handed to us by the loader's entrypoint. */
     private static Function<Mob, MobSpawnType> spawnReasons = mob -> null;
 
@@ -49,12 +52,13 @@ public class ImprovedSlimes implements BalmModule {
     @Override
     public void registerConfig(BalmConfig config) {
         balmConfig = config;
-        config.registerConfig(ImprovedSlimesConfig.class);
+        configId = config.registerConfig(ImprovedSlimesConfig.class).identifier();
     }
 
     @Override
     public void registerEvents(BalmEvents events) {
         events.onEvent(EntityAddedEvent.class, GameEvents::onEntityAdded);
         events.onEvent(LivingDamageEvent.class, GameEvents::onLivingDamage);
+        events.onEvent(ConfigReloadedEvent.class, event -> GameEvents.onConfigReloaded(event, configId));
     }
 }
