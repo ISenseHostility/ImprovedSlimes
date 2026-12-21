@@ -7,6 +7,9 @@ import net.blay09.mods.balm.platform.config.reflection.Range;
 @Config(ImprovedSlimes.MOD_ID)
 public class ImprovedSlimesConfig {
 
+    @Comment("Whether the mod changes slimes at all. Turn this off and load your world before removing the mod: slimes lose their boosts as they load, so none are left boosted.")
+    public boolean enabled = true;
+
     @Comment("Whether magma cubes get the same changes as slimes.")
     public boolean affectMagmaCubes = true;
 
