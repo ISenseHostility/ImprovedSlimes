@@ -54,7 +54,7 @@ Every slime that spawns naturally has a **0.5% chance** to become a rare slime. 
 
 ![Installation](https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/installation.png)
 
-1. Install [Fabric](https://fabricmc.net/use/) (Minecraft 1.20.1, 1.21.1 or 26.1 to 26.4), [NeoForge](https://neoforged.net/) (1.21.1 or 26.1 to 26.4) or [Forge](https://files.minecraftforge.net/) (1.20.1, 1.21.1, 26.1.1, 26.1.2, 26.3 or 26.4). The 26.1 download works on 26.1, 26.1.1 and 26.1.2.
+1. Install [Fabric](https://fabricmc.net/use/) (Minecraft 1.20.1, 1.21.1 or 26.1 to 26.4.1), [NeoForge](https://neoforged.net/) (1.21.1 or 26.1 to 26.4.1) or [Forge](https://files.minecraftforge.net/) (1.20.1, 1.21.1, 26.1.1, 26.1.2, 26.3, 26.4 or 26.4.1). The 26.1 download works on 26.1, 26.1.1 and 26.1.2.
 2. Download [**Balm**](https://modrinth.com/mod/balm) (required on every loader) and, on Fabric, [**Fabric API**](https://modrinth.com/mod/fabric-api).
 3. Put Improved Slimes and its dependencies in your `mods` folder.
 4. Playing multiplayer? Install it on the server and on every client.

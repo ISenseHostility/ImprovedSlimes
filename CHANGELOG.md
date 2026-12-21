@@ -1,5 +1,12 @@
 # Changelog
 
+## 26.4.1.1
+
+The first release for Minecraft 26.4.1, on Fabric, Forge and NeoForge.
+
+- Same features and settings as 26.4.0.2. On Minecraft 26.4, keep using 26.4.0.2.
+- On Forge it needs Forge 68, the Forge for 26.4.1.
+
 ## 26.4.0.2
 
 ### Fixed

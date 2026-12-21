@@ -78,9 +78,9 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 
 | Loader | Minecraft | Also needs |
 | --- | --- | --- |
-| [Fabric](https://fabricmc.net/use/) | 1.20.1, 1.21.1, 26.1 to 26.4 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
-| [NeoForge](https://neoforged.net/) | 1.21.1, 26.1 to 26.4 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
-| [Forge](https://files.minecraftforge.net/) | 1.20.1, 1.21.1, 26.1.1, 26.1.2, 26.3, 26.4 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| [Fabric](https://fabricmc.net/use/) | 1.20.1, 1.21.1, 26.1 to 26.4.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| [NeoForge](https://neoforged.net/) | 1.21.1, 26.1 to 26.4.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| [Forge](https://files.minecraftforge.net/) | 1.20.1, 1.21.1, 26.1.1, 26.1.2, 26.3, 26.4, 26.4.1 | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 
 The 26.1 download works on 26.1, 26.1.1 and 26.1.2 (on Forge, only 26.1.1 and 26.1.2). Each other version has its own download, so pick the one that matches your game. There is no Forge download for 26.2, because Balm has no Forge build for it.
 
@@ -195,7 +195,7 @@ cd ImprovedSlimes
 
 The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/libs`.
 
-**Branches:** every Minecraft version has its own branch (`1.20.1`, `1.21.1`, `26.1`, `26.2`, `26.3`, `26.4`). The `26.1` branch covers 26.1, 26.1.1 and 26.1.2. Versions follow Minecraft: `26.4.0.x` is for Minecraft 26.4, `26.1.0.x` for 26.1 to 26.1.2, `21.1.x` for 1.21.1 and `20.1.x` for 1.20.1.
+**Branches:** `master` has the newest Minecraft version, 26.4.1. Every older one has its own branch (`1.20.1`, `1.21.1`, `26.1`, `26.2`, `26.3`, `26.4`). The `26.1` branch covers 26.1, 26.1.1 and 26.1.2. Versions follow Minecraft: `26.4.1.x` is for Minecraft 26.4.1, `26.4.0.x` for 26.4, `26.1.0.x` for 26.1 to 26.1.2, `21.1.x` for 1.21.1 and `20.1.x` for 1.20.1.
 
 **Releasing:** the [Publish Release](.github/workflows/publish-release.yml) workflow bumps the version, tags it, builds every loader and uploads the jars to CurseForge and Modrinth. It needs the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and a site is skipped while its project ID is missing from `gradle.properties`.
 
