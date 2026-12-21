@@ -1,5 +1,16 @@
 # Changelog
 
+## 20.1.0.2
+
+### Added
+
+- An `enabled` setting, on by default. Turn it off and load your world before removing the mod: slimes lose their boosts as they load, so none are left boosted after you uninstall. While it's off the mod changes nothing: slimes have their normal stats, take normal damage and no rare slimes spawn. Rare slimes that already exist keep their size and name.
+
+### Changed
+
+- On Forge, config changes reach slimes that are loaded as soon as you save the config file, instead of when their chunk loads again. On Fabric they still apply when a slime's chunk loads, because Balm for this Minecraft version doesn't tell mods when the config changes there.
+- A slime that gets the boosts for the first time keeps its share of health, as it does on every later change, instead of being healed to full. Slimes that were hurt before you installed the mod stay hurt.
+
 ## 20.1.0.1
 
 The first release for Minecraft 1.20.1, rebuilt from the ground up for Fabric and Forge on top of [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).

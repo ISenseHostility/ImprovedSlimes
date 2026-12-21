@@ -42,7 +42,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 - **🌋 Magma cubes too:** they're slimes as far as the game is concerned, and they come along for the ride. One setting turns that off.
 - **⚙️ Every number is a setting:** health, resistances, damage, the rare slime's chance and size, all in one config file.
 - **🧪 Datapack friendly:** which damage counts as a weakness is a damage type tag you can change.
-- **♻️ Safe for existing worlds:** no new blocks, items or entities. The boosts are attribute modifiers that are replaced, never stacked, every time a slime loads, so changing the config updates slimes that already exist.
+- **♻️ Safe for existing worlds:** no new blocks, items or entities. The boosts are attribute modifiers that are replaced, never stacked, every time a slime loads, so changing the config updates slimes that already exist, and one setting takes the boosts off again before you uninstall.
 - **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 
 <a name="how-it-works"></a>
@@ -50,7 +50,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 
 <img src="branding/stats.png" alt="Default changes: health ×2 for small and ×1.5 for large slimes, damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
 
-When a slime (or magma cube) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads.
+When a slime (or magma cube) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config is reloaded.
 
 Whenever a slime takes damage, the mod checks the damage type:
 
@@ -87,11 +87,14 @@ For multiplayer, install it on the server and on every client.
 <a name="configuration"></a>
 <img src="branding/headers/configuration.png" alt="Configuration" width="100%">
 
-The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. Changes apply to every slime the next time it loads. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
+The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. On Forge, changes reach slimes that are loaded as soon as you save the file, and other slimes when their chunk loads. On Fabric, changes apply to each slime the next time it loads, and a Fabric server reads the file only when it starts, so restart it after editing. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
 
 ```toml
 # Whether magma cubes get the same changes. The game treats them as a kind of slime.
 affectMagmaCubes = true
+
+# Whether the mod changes slimes at all. Turn this off and load your world before removing the mod: slimes lose their boosts as they load, so none are left boosted.
+enabled = true
 
 # How hard slimes hit, and how much their weaknesses hurt.
 [boost]
@@ -126,6 +129,7 @@ knockback = 2.0
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| `enabled` | `true` | Whether the mod changes slimes at all. Turn it off before removing the mod (see the FAQ). |
 | `affectMagmaCubes` | `true` | Whether magma cubes get the same changes. |
 | `health.smallSlimes` | `2.0` | Health multiplier for slimes of size 1 and 2. |
 | `health.largeSlimes` | `1.5` | Health multiplier for slimes of size 3 and up. |
@@ -167,7 +171,7 @@ Yes. Slimes pick up the changes the next time their chunk loads.
 No. Older versions of the mod had that bug; the boosts are now attribute modifiers that are replaced each time, never stacked.
 
 **What happens if I remove the mod?**
-New slimes are vanilla again. Slimes that already exist keep the boosts that are saved on them until they die or despawn.
+Set `enabled` to `false` first and play for a while: slimes lose their boosts as their chunks load, so visit the places where slimes live. Then remove the mod. Rare slimes keep their size and name. If you remove the mod without doing this, new slimes are vanilla again, but slimes that already exist keep the boosts saved on them until they die or despawn.
 
 **Can I turn off the rare slime?**
 Set `rareSlime.chance` to `0`.
