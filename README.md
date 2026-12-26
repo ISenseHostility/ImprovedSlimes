@@ -34,32 +34,33 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 <img src="branding/headers/features.png" alt="Features" width="100%">
 
 - **💚 More health:** small slimes get twice their normal health, large slimes one and a half times.
-- **🛡️ Tough jelly:** swords, axes, arrows and explosions only do two thirds of their damage.
+- **🛡️ Tough jelly:** swords, axes, mob attacks, arrows, explosions and falling blocks only do two thirds of their damage.
 - **🪨 Hard to push around:** knockback is cut in half, so you can't just juggle a slime away.
 - **⚔️ Stronger hits:** slimes deal 35% more damage.
 - **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
 - **👑 A rare slime:** a 0.5% chance for a naturally spawned slime to become Bob, a size 6 giant.
-- **🌋 Magma cubes too:** the slime's fiery cousins come along for the ride. One setting turns that off.
-- **⚙️ Every number is a setting:** health, resistances, damage, the rare slime's chance and size, all in one config file.
-- **🧪 Datapack friendly:** which damage counts as a weakness is a damage type tag you can change.
+- **🌋 Magma cubes too:** the slime's fiery cousins get the same boosts, with their own settings. Fire can't hurt them, so their weakness is magic. One setting turns them off.
+- **⚙️ Every number is a setting:** health, resistances and damage for slimes and magma cubes, the rare slime's chance and size, all in one config file.
+- **🧪 Datapack friendly:** tags decide which mobs are changed, which damage they resist and which damage they're weak to.
 - **♻️ Safe for existing worlds:** no new blocks, items or entities. The boosts are attribute modifiers that are replaced, never stacked, every time a slime loads, so changing the config updates slimes that already exist, and one setting takes the boosts off again before you uninstall.
 - **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 
 <a name="how-it-works"></a>
 <img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
 
-<img src="branding/stats.png" alt="Default changes: health ×2 for small and ×1.5 for large slimes, damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
+<img src="branding/stats.png" alt="Default changes: health ×2 for small and ×1.5 for large slimes, most damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
 
-When a slime (or magma cube) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config is reloaded.
+When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config is reloaded.
 
 Whenever a slime takes damage, the mod checks the damage type:
 
-1. Damage in the `improved_slimes:slime_weaknesses` tag (fire and magic by default) is **multiplied** by `boost.weakness`.
+1. Damage it is weak to is **multiplied**: for slimes, damage in the `improved_slimes:slime_weaknesses` tag (fire and magic by default) by `boost.weakness`; for magma cubes, damage in the `improved_slimes:magma_cube_weaknesses` tag (magic by default) by `magmaCubes.weakness`.
 2. Damage that ignores invulnerability, like `/kill` and the void, is left alone.
-3. Everything else is **divided** by `resistance.damage`.
+3. Damage in the `improved_slimes:slime_resistances` tag (player and mob attacks, projectiles, explosions and falling blocks by default) is **divided** by `resistance.damage`, or `magmaCubes.damageResistance` for magma cubes.
+4. Anything else, like cactus, suffocation or the wither effect, does normal damage.
 
 > [!TIP]
-> A sword with **Fire Aspect** sets slimes on fire, so the burning ticks hit their weakness. **Flame** bows and splash potions of **Harming** or **Poison** work great too.
+> A sword with **Fire Aspect** sets slimes on fire, so the burning ticks hit their weakness. **Flame** bows and splash potions of **Harming** or **Poison** work great too. Magma cubes can't burn, so bring **Harming** for them.
 
 <a name="meet-bob"></a>
 <img src="branding/headers/rare-slime.png" alt="Meet Bob" width="100%">
@@ -94,7 +95,7 @@ For multiplayer, install it on the server and on every client.
 The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. Changes reach slimes that are loaded as soon as the config is reloaded: when you save the config screen, and on Forge and NeoForge also when you save the file. Other slimes pick them up when their chunk loads. A Fabric server reads the file only when it starts, so restart it after editing. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
 
 ```toml
-# Whether magma cubes get the same changes as slimes.
+# Whether magma cubes get the changes. Their numbers are in the magmaCubes section. Which mobs count as slimes is set by the improved_slimes:affected entity type tag.
 affectMagmaCubes = true
 
 # Whether the mod changes slimes at all. Turn this off and load your world before removing the mod: slimes lose their boosts as they load, so none are left boosted.
@@ -111,10 +112,25 @@ weakness = 1.3
 [health]
 # Health multiplier for large slimes (size 3 and up).
 largeSlimes = 1.5
-# Health multiplier for rare slimes. Used instead of the multipliers above.
+# Health multiplier for rare slimes, magma cubes included. Used instead of the multipliers for their size.
 rareSlimes = 1.25
 # Health multiplier for small slimes (size 1 and 2).
 smallSlimes = 2.0
+
+# Magma cubes have their own numbers. They can't be hurt by fire, so their weakness is magic.
+[magmaCubes]
+# Damage in the improved_slimes:slime_resistances damage type tag is divided by this. Other damage is normal.
+damageResistance = 1.5
+# Knockback is divided by this. 1 turns knockback resistance off.
+knockbackResistance = 2.0
+# Health multiplier for large magma cubes (size 3 and up).
+largeHealth = 1.5
+# Health multiplier for small magma cubes (size 1 and 2).
+smallHealth = 2.0
+# Attack damage multiplier.
+strength = 1.35
+# Damage in the improved_slimes:magma_cube_weaknesses damage type tag (magic by default) is multiplied by this.
+weakness = 1.3
 
 # Now and then a slime spawns as a big rare slime.
 [rareSlime]
@@ -125,7 +141,7 @@ size = 6
 
 # How well slimes hold up against physical hits.
 [resistance]
-# Damage from physical attacks is divided by this. Fire and magic are not resisted.
+# Damage in the improved_slimes:slime_resistances damage type tag (attacks, projectiles, explosions and falling blocks by default) is divided by this. Other damage is normal.
 damage = 1.5
 # Knockback is divided by this. 1 turns knockback resistance off.
 knockback = 2.0
@@ -134,20 +150,35 @@ knockback = 2.0
 | Option | Default | What it does |
 | --- | --- | --- |
 | `enabled` | `true` | Whether the mod changes slimes at all. Turn it off before removing the mod (see the FAQ). |
-| `affectMagmaCubes` | `true` | Whether magma cubes get the same changes. |
+| `affectMagmaCubes` | `true` | Whether magma cubes get the changes. Their numbers are in `magmaCubes`. |
 | `health.smallSlimes` | `2.0` | Health multiplier for slimes of size 1 and 2. |
 | `health.largeSlimes` | `1.5` | Health multiplier for slimes of size 3 and up. |
 | `health.rareSlimes` | `1.25` | Health multiplier for rare slimes, on top of their bigger size. |
-| `resistance.damage` | `1.5` | Damage from anything that isn't a weakness is divided by this. `1` turns it off. |
+| `resistance.damage` | `1.5` | Damage in the resistance tag is divided by this. `1` turns it off. |
 | `resistance.knockback` | `2.0` | Knockback is divided by this. `1` turns it off. |
 | `boost.strength` | `1.35` | Attack damage multiplier. `1` turns it off. |
-| `boost.weakness` | `1.3` | Multiplier for damage in the weakness tag. `1` makes it normal damage. |
+| `boost.weakness` | `1.3` | Multiplier for damage in the slime weakness tag. `1` makes it normal damage. |
+| `magmaCubes.smallHealth` | `2.0` | Health multiplier for magma cubes of size 1 and 2. |
+| `magmaCubes.largeHealth` | `1.5` | Health multiplier for magma cubes of size 3 and up. Rare magma cubes use `health.rareSlimes`. |
+| `magmaCubes.damageResistance` | `1.5` | Damage in the resistance tag is divided by this. `1` turns it off. |
+| `magmaCubes.knockbackResistance` | `2.0` | Knockback is divided by this. `1` turns it off. |
+| `magmaCubes.strength` | `1.35` | Attack damage multiplier. `1` turns it off. |
+| `magmaCubes.weakness` | `1.3` | Multiplier for damage in the magma cube weakness tag. `1` makes it normal damage. |
 | `rareSlime.chance` | `0.5` | Percent chance (0 to 100) for a naturally spawned slime to be a rare slime. `0` turns them off. |
 | `rareSlime.size` | `6` | Size of rare slimes, from 1 to 127. A rare slime is made smaller if it wouldn't fit where it spawns. |
 
-Health multipliers and `resistance.damage` can't go below 0.1, so a 0 can't leave slimes with almost no health or make them take a hundred times the damage.
+Health multipliers and damage resistances can't go below 0.1, so a 0 can't leave slimes with almost no health or make them take a hundred times the damage.
 
-**Changing the weaknesses:** the damage types slimes are weak to come from the damage type tag `improved_slimes:slime_weaknesses`. A datapack can replace it, for example to make slimes weak to explosions instead of magic, with `data/improved_slimes/tags/damage_type/slime_weaknesses.json`:
+**Tags:** datapacks can change which mobs the mod changes and which damage they resist or are weak to.
+
+| Tag | Type | Default |
+| --- | --- | --- |
+| `improved_slimes:affected` | entity type | slimes and magma cubes |
+| `improved_slimes:slime_resistances` | damage type | player and mob attacks, stings, projectiles, explosions and falling blocks |
+| `improved_slimes:slime_weaknesses` | damage type | fire and magic, for slimes |
+| `improved_slimes:magma_cube_weaknesses` | damage type | magic, for magma cubes |
+
+For example, to make slimes weak to explosions instead of magic, use `data/improved_slimes/tags/damage_type/slime_weaknesses.json`:
 
 ```json
 {
@@ -156,12 +187,22 @@ Health multipliers and `resistance.damage` can't go below 0.1, so a 0 can't leav
 }
 ```
 
+To add a slime from another mod, use `data/improved_slimes/tags/entity_type/affected.json`. Without `replace`, slimes and magma cubes stay in, and `"required": false` keeps the tag working when that mod isn't installed:
+
+```json
+{
+  "values": [{"id": "othermod:jelly_slime", "required": false}]
+}
+```
+
+Only cube mobs (the slime, the magma cube, the sulfur cube and mobs built on them) can be changed; other mobs in the tag are ignored. Magma cubes use the `magmaCubes` numbers and their own weakness tag, and every other mob in the tag uses the slime ones. Damage tags work as soon as they're loaded. A change to the affected tag reaches a slime when its chunk loads or the config is reloaded.
+
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
 
-- **Modded slimes:** anything built on the vanilla slime gets the same changes, so slime variants from other mods become tougher too.
+- **Modded slimes:** slimes from other mods aren't changed unless they're in the `improved_slimes:affected` tag. A datapack can add them, and they get the slime's changes.
 - **Other mods that change slime stats:** the boosts are multipliers on a slime's base stats, so they stack with modifiers from other mods instead of overwriting them.
-- **Damage and combat mods:** the damage change goes through each loader's own damage event (Balm's on Fabric), and damage types from other mods are resisted unless you add them to the weakness tag.
+- **Damage and combat mods:** the damage change goes through each loader's own damage event (Balm's on Fabric). Modded weapons that deal the vanilla player or mob attack damage are resisted; other damage types from mods do normal damage unless a datapack adds them to one of the tags.
 
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/ImprovedSlimes/issues).
 
@@ -181,7 +222,7 @@ Set `enabled` to `false` first and play for a while: slimes lose their boosts as
 Set `rareSlime.chance` to `0`.
 
 **Are sulfur cubes affected?**
-No. Only slimes and magma cubes get the changes.
+Not by default. A datapack can add `minecraft:sulfur_cube` to the `improved_slimes:affected` tag, and they then get the slime's numbers.
 
 **Why can't I use Forge on Minecraft 26.1 or 26.2?**
 Improved Slimes is built on Balm. Balm's Forge builds for 26.1 crash on start (26.1.1 and 26.1.2 are fine), and Balm has no Forge build for 26.2 at all. Use NeoForge or Fabric there.
@@ -207,7 +248,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 | Path | What's in it |
 | --- | --- |
-| [`common/`](common) | Shared code: the slime changes, the config, the weakness tag and the translations |
+| [`common/`](common) | Shared code: the slime changes, the config, the tags and the translations |
 | [`fabric/`](fabric) | Fabric entrypoint, and a mixin that remembers why a mob spawned (Forge and NeoForge do that themselves) |
 | [`forge/`](forge) | Forge entrypoint (not on the `26.2` branch) |
 | [`neoforge/`](neoforge) | NeoForge entrypoint (Minecraft 1.21.1 and up) |
