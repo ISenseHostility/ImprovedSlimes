@@ -7,6 +7,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -27,8 +28,10 @@ import java.util.UUID;
  * (replaced, never stacked) each time the slime is added to a level and when the config is reloaded, so reloading a
  * chunk can't buff a slime twice and config changes reach slimes that already exist. When a boost changes a slime's
  * max health, the slime keeps the same share of its health. While the mod is turned off in the config, the boosts are
- * removed instead. The rare slime roll only happens once, for slimes that spawned naturally, which is remembered with
- * an entity tag.
+ * removed instead, and so they are for mobs that aren't (or are no longer) in the affected tag. The rare slime roll
+ * only happens once, for slimes that spawned naturally, which is remembered with an entity tag.
+ * <p>
+ * Magma cubes have their own numbers and weaknesses. Every other slime in the affected tag uses the slime ones.
  */
 public final class SlimeImprovements {
 
@@ -36,8 +39,21 @@ public final class SlimeImprovements {
     public static final String IMPROVED_TAG = ImprovedSlimes.MOD_ID + ".improved";
     /** Added to slimes that turned into a rare slime. */
     public static final String RARE_TAG = ImprovedSlimes.MOD_ID + ".rare";
+    /**
+     * The mobs the mod changes: slimes and magma cubes by default. Datapacks can change it, for example to add slimes
+     * from other mods. Only slimes and mobs built on them (like the magma cube) can be changed; other mobs in the tag
+     * are ignored.
+     */
+    public static final TagKey<EntityType<?>> AFFECTED = TagKey.create(Registries.ENTITY_TYPE, ImprovedSlimes.id("affected"));
     /** Damage types slimes are weak to: fire and magic by default. Datapacks can change it. */
     public static final TagKey<DamageType> SLIME_WEAKNESSES = TagKey.create(Registries.DAMAGE_TYPE, ImprovedSlimes.id("slime_weaknesses"));
+    /** Damage types magma cubes are weak to: magic by default, since fire can't hurt them. Datapacks can change it. */
+    public static final TagKey<DamageType> MAGMA_CUBE_WEAKNESSES = TagKey.create(Registries.DAMAGE_TYPE, ImprovedSlimes.id("magma_cube_weaknesses"));
+    /**
+     * Damage types slimes and magma cubes resist: attacks, projectiles, explosions and falling blocks by default.
+     * Datapacks can change it. Damage in neither this tag nor the weaknesses is left alone.
+     */
+    public static final TagKey<DamageType> RESISTANCES = TagKey.create(Registries.DAMAGE_TYPE, ImprovedSlimes.id("slime_resistances"));
 
     private static final String RARE_SLIME_NAME_KEY = "improved_slimes.rare_slime.name";
     private static final String RARE_SLIME_NAME_FALLBACK = "Bob";
@@ -57,10 +73,13 @@ public final class SlimeImprovements {
     private SlimeImprovements() {
     }
 
-    /** Whether the mod changes this slime: it's on in the config, and the slime isn't a magma cube that is left alone. */
+    /**
+     * Whether the mod changes this slime: it's on in the config, the mob is in the affected tag, and it isn't a magma
+     * cube while magma cubes are turned off.
+     */
     public static boolean isAffected(Slime slime) {
         final ImprovedSlimesConfig config = ImprovedSlimes.config();
-        return config.enabled && (!(slime instanceof MagmaCube) || config.affectMagmaCubes);
+        return config.enabled && slime.getType().is(AFFECTED) && (!(slime instanceof MagmaCube) || config.affectMagmaCubes);
     }
 
     /**
@@ -91,19 +110,22 @@ public final class SlimeImprovements {
         }
     }
 
-    /** Physical damage is divided by the resistance, damage the slime is weak to is multiplied. */
-    public static float adjustDamage(DamageSource source, float amount) {
-        final ImprovedSlimesConfig config = ImprovedSlimes.config();
-        if (source.is(SLIME_WEAKNESSES)) {
-            return amount * (float) Math.max(0, config.boost.weakness);
+    /**
+     * Damage the slime is weak to is multiplied, damage it resists is divided by its resistance, and anything else
+     * (drowning, cactus, wither and the like) is left alone.
+     */
+    public static float adjustDamage(Slime slime, DamageSource source, float amount) {
+        final Stats stats = Stats.of(slime, ImprovedSlimes.config());
+        if (source.is(stats.weaknesses())) {
+            return amount * (float) Math.max(0, stats.weakness());
         }
 
-        // Leave /kill and the void alone.
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        // Leave /kill and the void alone, even if a datapack adds them to the resistances.
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !source.is(RESISTANCES)) {
             return amount;
         }
 
-        return amount / (float) Math.max(MIN_FACTOR, config.resistance.damage);
+        return amount / (float) Math.max(MIN_FACTOR, stats.damageResistance());
     }
 
     public static boolean isRare(Slime slime) {
@@ -160,20 +182,21 @@ public final class SlimeImprovements {
     }
 
     private static void applyModifiers(Slime slime, ImprovedSlimesConfig config) {
+        final Stats stats = Stats.of(slime, config);
         final double health;
         if (isRare(slime)) {
             health = config.health.rareSlimes;
         } else if (slime.getSize() >= LARGE_SLIME_SIZE) {
-            health = config.health.largeSlimes;
+            health = stats.largeHealth();
         } else {
-            health = config.health.smallSlimes;
+            health = stats.smallHealth();
         }
 
         setMultiplier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, Math.max(MIN_FACTOR, health));
-        setMultiplier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, Math.max(0, config.boost.strength));
+        setMultiplier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, Math.max(0, stats.strength()));
 
         // Knockback is scaled by (1 - knockback resistance), so dividing it by k means a resistance of 1 - 1/k.
-        final double knockbackDivisor = Math.max(1, config.resistance.knockback);
+        final double knockbackDivisor = Math.max(1, stats.knockbackResistance());
         setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 1 - 1 / knockbackDivisor, AttributeModifier.Operation.ADDITION);
     }
 
@@ -205,6 +228,22 @@ public final class SlimeImprovements {
         static Modifier of(String path) {
             final String name = ImprovedSlimes.MOD_ID + ":" + path;
             return new Modifier(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
+        }
+    }
+
+    /** The numbers for one kind of slime. Magma cubes have their own; every other one uses the slime numbers. */
+    private record Stats(double smallHealth, double largeHealth, double damageResistance, double knockbackResistance,
+                         double strength, double weakness, TagKey<DamageType> weaknesses) {
+
+        static Stats of(Slime slime, ImprovedSlimesConfig config) {
+            if (slime instanceof MagmaCube) {
+                final ImprovedSlimesConfig.MagmaCubes magma = config.magmaCubes;
+                return new Stats(magma.smallHealth, magma.largeHealth, magma.damageResistance, magma.knockbackResistance,
+                        magma.strength, magma.weakness, MAGMA_CUBE_WEAKNESSES);
+            }
+
+            return new Stats(config.health.smallSlimes, config.health.largeSlimes, config.resistance.damage,
+                    config.resistance.knockback, config.boost.strength, config.boost.weakness, SLIME_WEAKNESSES);
         }
     }
 }

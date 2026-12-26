@@ -9,7 +9,7 @@ public class ImprovedSlimesConfig {
     @Comment("Whether the mod changes slimes at all. Turn this off and load your world before removing the mod: slimes lose their boosts as they load, so none are left boosted.")
     public boolean enabled = true;
 
-    @Comment("Whether magma cubes get the same changes. The game treats them as a kind of slime.")
+    @Comment("Whether magma cubes get the changes. Their numbers are in the magmaCubes section. Which mobs count as slimes is set by the improved_slimes:affected entity type tag.")
     public boolean affectMagmaCubes = true;
 
     @Comment("How much health slimes get, as a multiple of their normal health.")
@@ -24,6 +24,9 @@ public class ImprovedSlimesConfig {
     @Comment("Now and then a slime spawns as a big rare slime.")
     public RareSlime rareSlime = new RareSlime();
 
+    @Comment("Magma cubes have their own numbers. They can't be hurt by fire, so their weakness is magic.")
+    public MagmaCubes magmaCubes = new MagmaCubes();
+
     public static class Health {
         @Comment("Health multiplier for small slimes (size 1 and 2).")
         public double smallSlimes = 2.0;
@@ -31,12 +34,12 @@ public class ImprovedSlimesConfig {
         @Comment("Health multiplier for large slimes (size 3 and up).")
         public double largeSlimes = 1.5;
 
-        @Comment("Health multiplier for rare slimes. Used instead of the multipliers above.")
+        @Comment("Health multiplier for rare slimes, magma cubes included. Used instead of the multipliers for their size.")
         public double rareSlimes = 1.25;
     }
 
     public static class Resistance {
-        @Comment("Damage from physical attacks is divided by this. Fire and magic are not resisted.")
+        @Comment("Damage in the improved_slimes:slime_resistances damage type tag (attacks, projectiles, explosions and falling blocks by default) is divided by this. Other damage is normal.")
         public double damage = 1.5;
 
         @Comment("Knockback is divided by this. 1 turns knockback resistance off.")
@@ -57,5 +60,25 @@ public class ImprovedSlimesConfig {
 
         @Comment("Size of rare slimes (1 to 127). The biggest natural slime is size 4. A rare slime that wouldn't fit where it spawns is made as big as fits.")
         public int size = 6;
+    }
+
+    public static class MagmaCubes {
+        @Comment("Health multiplier for small magma cubes (size 1 and 2).")
+        public double smallHealth = 2.0;
+
+        @Comment("Health multiplier for large magma cubes (size 3 and up).")
+        public double largeHealth = 1.5;
+
+        @Comment("Damage in the improved_slimes:slime_resistances damage type tag is divided by this. Other damage is normal.")
+        public double damageResistance = 1.5;
+
+        @Comment("Knockback is divided by this. 1 turns knockback resistance off.")
+        public double knockbackResistance = 2.0;
+
+        @Comment("Attack damage multiplier.")
+        public double strength = 1.35;
+
+        @Comment("Damage in the improved_slimes:magma_cube_weaknesses damage type tag (magic by default) is multiplied by this.")
+        public double weakness = 1.3;
     }
 }
