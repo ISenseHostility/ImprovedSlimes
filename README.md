@@ -3,13 +3,11 @@
 <img src="branding/banner.png" alt="Improved Slimes" width="100%">
 
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/721551?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=132a22&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/improved-slimes)
-[![Modrinth downloads](https://img.shields.io/modrinth/dt/improved-slimes?style=for-the-badge&logo=modrinth&logoColor=white&label=Modrinth&labelColor=132a22&color=1bb35f)](https://modrinth.com/mod/improved-slimes)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/ImprovedSlimes?style=for-the-badge&label=Release&labelColor=132a22&color=72c74d)](https://github.com/ISenseHostility/ImprovedSlimes/tags)
 [![Minecraft 1.20.1 · 1.21.1](https://img.shields.io/badge/Minecraft-1.20.1%20%C2%B7%201.21.1-72c74d?style=for-the-badge&labelColor=132a22)](#installation)
-[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-ffcf3f?style=for-the-badge&labelColor=132a22)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-ffcf3f?style=for-the-badge&labelColor=132a22)](LICENSE)
 
 <a href="https://www.curseforge.com/minecraft/mc-mods/improved-slimes"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
-<a href="https://modrinth.com/mod/improved-slimes"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
 <br>
 <a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
 <a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
@@ -17,7 +15,7 @@
 <a href="#installation"><img src="branding/badges/minecraft.png" alt="Made for Minecraft 1.20.1 and 1.21.1" height="40"></a>
 <br>
 <a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="branding/badges/requires-balm.png" alt="Requires Balm" height="40"></a>
-<a href="https://modrinth.com/mod/fabric-api"><img src="branding/badges/requires-fabric-api.png" alt="Requires Fabric API (Fabric only)" height="40"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api"><img src="branding/badges/requires-fabric-api.png" alt="Requires Fabric API (Fabric only)" height="40"></a>
 
 [Features](#features) · [How it works](#how-it-works) · [Meet Bob](#meet-bob) · [Installation](#installation) · [Configuration](#configuration) · [FAQ](#faq) · [Building](#building-from-source) · [Support](#support)
 
@@ -75,7 +73,7 @@ Every slime that spawns naturally has a **0.5% chance** to become a rare slime. 
 <a name="installation"></a>
 <img src="branding/headers/installation.png" alt="Installation" width="100%">
 
-Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/improved-slimes) or [Modrinth](https://modrinth.com/mod/improved-slimes) and put it in your `mods` folder together with its dependencies:
+Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/improved-slimes) and put it in your `mods` folder together with its dependencies:
 
 | Loader | Minecraft | Also needs |
 | --- | --- | --- |
@@ -232,7 +230,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 **Branches:** every Minecraft version has its own branch (`1.20.1`, `1.21.1`). Versions follow Minecraft: `21.1.x` is for Minecraft 1.21.1, `20.1.x` for 1.20.1.
 
-**Releasing:** the [Publish Release](.github/workflows/publish-release.yml) workflow bumps the version, tags it, builds every loader and uploads the jars to CurseForge and Modrinth. It needs the `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` repository secrets, and a site is skipped while its project ID is missing from `gradle.properties`.
+**Releasing:** the [Publish Release](.github/workflows/publish-release.yml) workflow bumps the version, tags it, builds every loader and uploads the jars to CurseForge. It needs the `CURSEFORGE_TOKEN` repository secret and `curseforge_project_id` in `gradle.properties`.
 
 **Project layout**
 
@@ -249,6 +247,6 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 
 Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/ImprovedSlimes/issues). Please include your Minecraft version, mod loader and a log if something crashed.
 
-Improved Slimes is © 2023-2026 ISenseHostility, all rights reserved. See [LICENSE](LICENSE).
+Improved Slimes is © 2023-2026 ISenseHostility and released under the [MIT License](LICENSE).
 
 <img src="branding/footer.png" alt="Stay bouncy!" width="100%">

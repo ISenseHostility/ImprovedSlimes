@@ -1,6 +1,6 @@
 name: publish-curseforge
 # Uploads the current version to CurseForge only, without bumping the version or tagging.
-# Use it when a release reached Modrinth but its CurseForge upload failed, or to upload a version again.
+# Use it when a release was tagged but its CurseForge upload failed, or to upload a version again.
 # Needs the CURSEFORGE_TOKEN repository secret and curseforge_project_id in gradle.properties.
 on:
   workflow_dispatch:

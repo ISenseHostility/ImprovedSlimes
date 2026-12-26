@@ -1,8 +1,7 @@
 name: publish-release
-# Bumps the version, tags it, builds every loader and uploads the jars to CurseForge and Modrinth.
+# Bumps the version, tags it, builds every loader and uploads the jars to CurseForge.
 # Run it from the branch of the Minecraft version to release (for example 1.21.1).
-# A site is skipped while its project ID is missing from gradle.properties.
-# Needs the CURSEFORGE_TOKEN and MODRINTH_TOKEN repository secrets.
+# Needs the CURSEFORGE_TOKEN repository secret and curseforge_project_id in gradle.properties.
 on:
   workflow_dispatch:
     inputs:
@@ -34,7 +33,6 @@ jobs:
       java: ${{ steps.extract-version.outputs.java }}
       build-matrix: ${{ steps.set-build-matrix.outputs.result }}
       publish-matrix: ${{ steps.set-publish-matrix.outputs.result }}
-      modrinth: ${{ steps.set-publish-matrix.outputs.modrinth }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -93,19 +91,16 @@ jobs:
             const gradleProperties = fs.readFileSync('gradle.properties', 'utf8');
             const property = (name) => gradleProperties.match(new RegExp(`^[ \\t]*${name}[ \\t]*=[ \\t]*(\\S.*)$`, 'm'));
             const curseForge = !!property('curseforge_project_id');
-            const modrinth = !!property('modrinth_project_id');
             const maven = !!property('maven_releases');
-            const sites = [curseForge ? 'curseforge' : '', modrinth ? 'modrinth' : '', maven ? 'publish' : ''].filter(Boolean);
-            core.setOutput('modrinth', modrinth ? 'true' : 'false');
+            const sites = [curseForge ? 'curseforge' : '', maven ? 'publish' : ''].filter(Boolean);
             if (sites.length === 0) {
-              core.setFailed('Nothing to publish to: set curseforge_project_id or modrinth_project_id in gradle.properties.');
+              core.setFailed('Nothing to publish to: set curseforge_project_id in gradle.properties.');
             }
             return {
               loader: ['common', includeFabric ? 'fabric' : false, includeForge ? 'forge' : false, includeNeoForge ? 'neoforge' : false].filter(Boolean),
               site: sites,
               exclude: [
-                {loader: 'common', site: 'curseforge'},
-                {loader: 'common', site: 'modrinth'}
+                {loader: 'common', site: 'curseforge'}
               ],
             }
   build-common:
@@ -206,35 +201,7 @@ jobs:
         run: ./gradlew :${{ matrix.loader }}:${{ matrix.site }} '-Pversion=${{needs.create-release.outputs.version}}' '-PmavenUsername=${{ secrets.MAVEN_USER }}' '-PmavenPassword=${{ secrets.MAVEN_PASSWORD }}'
         env:
           CURSEFORGE_TOKEN: ${{secrets.CURSEFORGE_TOKEN}}
-          MODRINTH_TOKEN: ${{secrets.MODRINTH_TOKEN}}
     needs:
       - create-release
       - build-common
       - build-release
-  sync-modrinth-page:
-    # Copies modpage.md to the Modrinth project description once the jars are up.
-    if: ${{ needs.create-release.outputs.modrinth == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.create-release.outputs.ref }}
-      - name: Setup JDK
-        uses: actions/setup-java@v4
-        with:
-          # Gradle runs on Java 21; the mod compiles with java_version from gradle.properties.
-          java-version: |
-            ${{ needs.create-release.outputs.java }}
-            21
-          distribution: temurin
-          cache: 'gradle'
-      - name: Make gradle wrapper executable
-        run: chmod +x ./gradlew
-      - name: Sync the Modrinth description
-        run: ./gradlew :fabric:modrinthSyncBody
-        env:
-          MODRINTH_TOKEN: ${{secrets.MODRINTH_TOKEN}}
-    needs:
-      - create-release
-      - publish-release
