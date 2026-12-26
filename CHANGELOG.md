@@ -1,5 +1,20 @@
 # Changelog
 
+## 26.3.0.4
+
+Magma cubes now have their own settings. If you changed the slime settings, set the ones in the new `magmaCubes` section too: magma cubes start from the defaults.
+
+### Added
+
+- Magma cubes have their own settings, in the new `magmaCubes` section: health, damage and knockback resistance, attack damage and weakness. Fire can't hurt them, so their weakness is the new `improved_slimes:magma_cube_weaknesses` damage type tag, magic by default.
+- The `improved_slimes:affected` entity type tag decides which mobs the mod changes: slimes and magma cubes by default. A datapack can add slimes from other mods or take a mob out, and mobs taken out lose their boosts as they load. Sulfur cubes stay out unless a datapack adds them.
+- The `improved_slimes:slime_resistances` damage type tag decides which damage slimes and magma cubes resist: player and mob attacks, stings, projectiles, explosions and falling blocks by default.
+
+### Changed
+
+- Only damage in the resistance tag is resisted. Other damage that isn't a weakness, like cactus, suffocation and the wither effect, is now normal damage.
+- Slimes from other mods are no longer changed just because they're built on the vanilla slime. Add them to the `improved_slimes:affected` tag to change them.
+
 ## 26.3.0.3
 
 ### Added
