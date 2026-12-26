@@ -4,7 +4,6 @@ plugins {
     id 'multiloader-loader'
     id 'net.fabricmc.fabric-loom'
     id 'net.darkhax.curseforgegradle'
-    id 'com.modrinth.minotaur'
 }
 
 dependencies {
@@ -61,26 +60,4 @@ tasks.register('curseforge', TaskPublishCurseForge) {
         mainFile.addJavaVersion("Java ${java_version}")
         findProperty('curseforge_environments')?.split(',')?.each { mainFile.addEnvironment(it.trim()) }
     }
-}
-
-modrinth {
-    token = findProperty('modrinth.token') ?: System.getenv('MODRINTH_TOKEN') ?: 'none'
-    projectId = findProperty('modrinth_project_id') ?: 'unset'
-    versionName = "${mod_name} v${version} Fabric"
-    versionType = 'release'
-    versionNumber = "${version}+fabric"
-    uploadFile = jar
-    changelog = rootProject.file('CHANGELOG.md').text
-    syncBodyFrom = rootProject.file('modpage.md').text
-    gameVersions = minecraft_versions.split(',').collect { it.trim() }
-    loaders = ['fabric']
-    dependencies {
-        required.project 'fabric-api'
-        required.project 'balm'
-    }
-}
-
-tasks.named('modrinth') {
-    dependsOn('build')
-    onlyIf { findProperty('modrinth_project_id') }
 }
