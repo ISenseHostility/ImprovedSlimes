@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.4.1.4
+
+### Changed
+
+- Improved Slimes is now open source under the MIT License. You can use, change and share it freely, as long as the copyright and license notice stay with it.
+
 ## 26.4.1.3
 
 Magma cubes now have their own settings. If you changed the slime settings, set the ones in the new `magmaCubes` section too: magma cubes start from the defaults.
