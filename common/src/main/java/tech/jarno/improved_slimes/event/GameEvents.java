@@ -15,8 +15,12 @@ import java.util.List;
 
 public class GameEvents {
 
+    /**
+     * Every cube mob goes through {@link SlimeImprovements#apply}, also ones the mod leaves alone, so a mob that was
+     * taken out of the affected tag loses its boosts.
+     */
     public static void onEntityAdded(Level level, Entity entity) {
-        if (level.isClientSide() || !(entity instanceof AbstractCubeMob slime) || !SlimeImprovements.isSlime(slime)) {
+        if (level.isClientSide() || !(entity instanceof AbstractCubeMob slime)) {
             return;
         }
 
@@ -38,7 +42,7 @@ public class GameEvents {
             final List<AbstractCubeMob> slimes = new ArrayList<>();
             for (ServerLevel level : server.getAllLevels()) {
                 for (Entity entity : level.getAllEntities()) {
-                    if (entity instanceof AbstractCubeMob slime && SlimeImprovements.isSlime(slime) && slime.isAlive()) {
+                    if (entity instanceof AbstractCubeMob slime && slime.isAlive()) {
                         slimes.add(slime);
                     }
                 }
@@ -49,16 +53,15 @@ public class GameEvents {
     }
 
     public static float onLivingDamage(LivingEntity entity, DamageSource source, float amount) {
-        if (!(entity instanceof AbstractCubeMob slime) || !SlimeImprovements.isSlime(slime)
-                || slime.level().isClientSide() || !SlimeImprovements.isAffected(slime)) {
+        if (!(entity instanceof AbstractCubeMob slime) || slime.level().isClientSide() || !SlimeImprovements.isAffected(slime)) {
             return amount;
         }
 
-        return SlimeImprovements.adjustDamage(source, amount);
+        return SlimeImprovements.adjustDamage(slime, source, amount);
     }
 
     public static boolean onLivingDeath(LivingEntity entity, DamageSource source, float amount) {
-        if (entity instanceof AbstractCubeMob slime && SlimeImprovements.isSlime(slime) && !slime.level().isClientSide()) {
+        if (entity instanceof AbstractCubeMob slime && !slime.level().isClientSide()) {
             SlimeImprovements.onDeath(slime);
         }
 
