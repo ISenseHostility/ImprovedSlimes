@@ -11,9 +11,9 @@ changes (for example when the default config values change).
 
 | File | Size | Used for |
 | --- | --- | --- |
-| [`icon.png`](icon.png) | 512 × 512 | Project avatar on CurseForge and Modrinth |
+| [`icon.png`](icon.png) | 512 × 512 | Project avatar on CurseForge |
 | [`logo.png`](logo.png) | 1180 × 300 | Icon and wordmark, transparent background |
-| [`banner.png`](banner.png) | 1600 × 512 | Hero banner at the top of the README and mod pages |
+| [`banner.png`](banner.png) | 1600 × 512 | Hero banner at the top of the README and the CurseForge page |
 | [`stats.png`](stats.png) | 1600 × 432 | "How it works" infographic with the default values |
 | [`footer.png`](footer.png) | 1600 × 208 | Closing banner |
 | [`headers/`](headers) | 1600 × 160 | Section headers |
@@ -27,9 +27,8 @@ high-density screens.
 ## Where they're used
 
 - [`README.md`](../README.md) uses relative paths.
-- [`modpage.md`](../modpage.md) (synced to Modrinth on release) and
-  [`curseforge.html`](../curseforge.html) (pasted into CurseForge's description
-  editor in source mode) load the images from
+- [`curseforge.html`](../curseforge.html) (pasted into CurseForge's description
+  editor in source mode) loads the images from
   `https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/…`,
   so they only show up once this folder is on the `master` branch.
 
@@ -80,6 +79,6 @@ add a line to its `headers` or `badges` list and run the render again.
   [Silkscreen](https://fonts.google.com/specimen/Silkscreen) and
   [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), under the
   SIL Open Font License 1.1 (see [`src/fonts/OFL.txt`](src/fonts/OFL.txt)).
-- CurseForge, Modrinth and GitHub glyphs: [Simple Icons](https://simpleicons.org/) (CC0).
+- CurseForge and GitHub glyphs: [Simple Icons](https://simpleicons.org/) (CC0).
   The names and logos belong to their owners.
 - Everything else (pixel art, layouts) is part of Improved Slimes.
