@@ -15,6 +15,10 @@ import java.util.List;
 
 public class GameEvents {
 
+    /**
+     * Every slime goes through {@link SlimeImprovements#apply}, also ones the mod leaves alone, so a mob that was taken
+     * out of the affected tag loses its boosts.
+     */
     public static void onEntityAdded(Level level, Entity entity) {
         if (level.isClientSide() || !(entity instanceof Slime slime)) {
             return;
@@ -53,7 +57,7 @@ public class GameEvents {
             return amount;
         }
 
-        return SlimeImprovements.adjustDamage(source, amount);
+        return SlimeImprovements.adjustDamage(slime, source, amount);
     }
 
     public static boolean onLivingDeath(LivingEntity entity, DamageSource source) {
