@@ -101,10 +101,10 @@
 
 <p><strong>Tags:</strong> datapacks can change which mobs the mod changes and which damage they resist or are weak to:</p>
 <ul>
-<li><code>improved_slimes:affected</code> (entity types): slimes and magma cubes. Add slimes from other mods here. Only cube mobs (the slime, the magma cube, the sulfur cube and mobs built on them) can be changed.</li>
+<li><code>improved_slimes:affected</code> (entity types): slimes and magma cubes. Add slimes from other mods here. A change reaches loaded slimes when you run <code>/reload</code>, and other slimes when their chunk loads. Only cube mobs (the slime, the magma cube, the sulfur cube and mobs built on them) can be changed.</li>
 <li><code>improved_slimes:slime_resistances</code> (damage types): player and mob attacks, stings, projectiles, explosions and falling blocks.</li>
-<li><code>improved_slimes:slime_weaknesses</code> (damage types): fire and magic, for slimes.</li>
-<li><code>improved_slimes:magma_cube_weaknesses</code> (damage types): magic, for magma cubes.</li>
+<li><code>improved_slimes:slime_weaknesses</code> (damage types): fire and magic, for slimes. Poison counts as magic, also on NeoForge, where it has its own damage type.</li>
+<li><code>improved_slimes:magma_cube_weaknesses</code> (damage types): magic, for magma cubes, with poison counted the same way.</li>
 </ul>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/compatibility.png" alt="Compatibility" width="800" /></p>

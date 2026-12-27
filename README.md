@@ -48,7 +48,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 
 <img src="branding/stats.png" alt="Default changes: health ×2 for small and ×1.5 for large slimes, most damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
 
-When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config is reloaded.
+When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config or the datapacks are reloaded.
 
 Whenever a slime takes damage, the mod checks the damage type:
 
@@ -173,8 +173,8 @@ Health multipliers and damage resistances can't go below 0.1, so a 0 can't leave
 | --- | --- | --- |
 | `improved_slimes:affected` | entity type | slimes and magma cubes |
 | `improved_slimes:slime_resistances` | damage type | player and mob attacks, stings, projectiles, explosions and falling blocks |
-| `improved_slimes:slime_weaknesses` | damage type | fire and magic, for slimes |
-| `improved_slimes:magma_cube_weaknesses` | damage type | magic, for magma cubes |
+| `improved_slimes:slime_weaknesses` | damage type | fire and magic, for slimes. Poison counts as magic, also on NeoForge, where it has its own damage type |
+| `improved_slimes:magma_cube_weaknesses` | damage type | magic, for magma cubes, with poison counted the same way |
 
 For example, to make slimes weak to explosions instead of magic, use `data/improved_slimes/tags/damage_type/slime_weaknesses.json`:
 
@@ -193,7 +193,7 @@ To add a slime from another mod, use `data/improved_slimes/tags/entity_type/affe
 }
 ```
 
-Only cube mobs (the slime, the magma cube, the sulfur cube and mobs built on them) can be changed; other mobs in the tag are ignored. Magma cubes use the `magmaCubes` numbers and their own weakness tag, and every other mob in the tag uses the slime ones. Damage tags work as soon as they're loaded. A change to the affected tag reaches a slime when its chunk loads or the config is reloaded.
+Only cube mobs (the slime, the magma cube, the sulfur cube and mobs built on them) can be changed; other mobs in the tag are ignored. Magma cubes use the `magmaCubes` numbers and their own weakness tag, and every other mob in the tag uses the slime ones. Damage tags work as soon as they're loaded. A change to the affected tag reaches loaded slimes when you run `/reload`, and other slimes when their chunk loads.
 
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
