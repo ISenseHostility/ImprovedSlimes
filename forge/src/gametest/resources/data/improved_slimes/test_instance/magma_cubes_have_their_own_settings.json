@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:magma_cubes_have_their_own_settings",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:natural_slimes_become_bob",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}

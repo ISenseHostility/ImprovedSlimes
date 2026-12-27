@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="*"
+license="MIT"
+[[mods]]
+modId="improved_slimes_gametest"
+version="1.0.0"
+displayName="Improved Slimes Game Tests"
+description='''The game tests for Improved Slimes. Only used by the runGameTestServer task, never shipped.'''
+[[dependencies.improved_slimes_gametest]]
+modId="improved_slimes"
+mandatory=true
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
