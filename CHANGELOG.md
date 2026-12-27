@@ -2,9 +2,14 @@
 
 ## 26.4.0.5
 
+### Fixed
+
+- On NeoForge, poison only did normal damage to slimes and magma cubes, because NeoForge gives poison its own damage type. Poison now hits their weakness there too, like on Fabric and Forge: 30% more damage by default.
+
 ### Changed
 
 - Improved Slimes is now open source under the MIT License. You can use, change and share it freely, as long as the copyright and license notice stay with it.
+- Slimes that are loaded are now updated right away when you reload datapacks with `/reload`. A change to the `improved_slimes:affected` tag used to wait until a slime's chunk loaded again or the config was reloaded.
 
 ## 26.4.0.4
 
