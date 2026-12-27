@@ -47,18 +47,28 @@ public class GameEvents {
             return;
         }
 
-        server.execute(() -> {
-            final List<Slime> slimes = new ArrayList<>();
-            for (ServerLevel level : server.getAllLevels()) {
-                for (Entity entity : level.getAllEntities()) {
-                    if (entity instanceof Slime slime && slime.isAlive()) {
-                        slimes.add(slime);
-                    }
+        server.execute(() -> updateLoadedSlimes(server));
+    }
+
+    /**
+     * Called on the server's thread after {@code /reload}, once the tags are up to date, so a change to the affected tag
+     * doesn't wait for chunks to reload either. The loaders' entrypoints call this from their own events.
+     */
+    public static void onDatapacksReloaded(MinecraftServer server) {
+        updateLoadedSlimes(server);
+    }
+
+    private static void updateLoadedSlimes(MinecraftServer server) {
+        final List<Slime> slimes = new ArrayList<>();
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (entity instanceof Slime slime && slime.isAlive()) {
+                    slimes.add(slime);
                 }
             }
+        }
 
-            slimes.forEach(SlimeImprovements::apply);
-        });
+        slimes.forEach(SlimeImprovements::apply);
     }
 
     public static void onLivingDamage(LivingDamageEvent event) {
