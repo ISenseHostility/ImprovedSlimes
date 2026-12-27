@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:poison_hurts_more",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}

@@ -36,6 +36,11 @@ public class FabricImprovedSlimesGameTests {
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void poisonHurtsMore(GameTestHelper helper) {
+        ImprovedSlimesGameTests.poisonHurtsMore(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void otherDamageIsNormal(GameTestHelper helper) {
         ImprovedSlimesGameTests.otherDamageIsNormal(helper);
     }
@@ -93,5 +98,10 @@ public class FabricImprovedSlimesGameTests {
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void configReloadUpdatesSlimes(GameTestHelper helper) {
         ImprovedSlimesGameTests.configReloadUpdatesSlimes(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void datapackReloadUpdatesSlimes(GameTestHelper helper) {
+        ImprovedSlimesGameTests.datapackReloadUpdatesSlimes(helper);
     }
 }
