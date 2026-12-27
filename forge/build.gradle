@@ -20,7 +20,23 @@ minecraft {
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
             args '--nogui'
         }
+        // Runs the GameTests in common/src/gametest and forge/src/gametest, then stops the server.
+        register('gameTestServer') {
+            workingDir = layout.projectDirectory.dir('runs/gametest')
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
     }
+}
+
+// ForgeGradle makes one run task per source set that has Minecraft on its classpath. Extending main's configurations gives
+// the gametest source set its own runGametestGameTestServer, and runGameTestServer hands over to it, like on the other loaders.
+configurations {
+    gametestImplementation.extendsFrom implementation
+    gametestRuntimeOnly.extendsFrom runtimeOnly
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    dependsOn 'runGametestGameTestServer'
+    enabled = false
 }
 
 apply from: rootProject.file('repositories.gradle')

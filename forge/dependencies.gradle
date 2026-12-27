@@ -1,8 +1,7 @@
 dependencies {
-    implementation("net.blay09.mods:balm-forge:${balm_version}") {
+    // Balm's usual jar doesn't run on its own: the "all" one has the library it needs inside. @jar leaves out the
+    // dependencies Balm lists, like JEI and its own Forge build; none of them are needed here.
+    implementation("net.blay09.mods:balm-forge:${balm_version}:all@jar") {
         changing = balm_version.contains('SNAPSHOT')
-        // Balm lists JEI and its own Forge build as runtime dependencies; neither is needed here.
-        exclude group: 'mezz.jei'
-        exclude group: 'net.minecraftforge', module: 'forge'
     }
 }
