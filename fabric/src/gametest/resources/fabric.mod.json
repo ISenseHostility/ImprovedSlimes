@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "improved_slimes_gametest",
+  "version": "1.0.0",
+  "name": "Improved Slimes Game Tests",
+  "description": "The game tests for Improved Slimes. Only used by the runGameTestServer task, never shipped.",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "tech.jarno.improved_slimes.fabric.gametest.FabricImprovedSlimesGameTests"
+    ]
+  },
+  "depends": {
+    "improved_slimes": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

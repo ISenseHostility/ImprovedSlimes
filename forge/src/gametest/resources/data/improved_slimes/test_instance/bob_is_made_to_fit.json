@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:bob_is_made_to_fit",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}
