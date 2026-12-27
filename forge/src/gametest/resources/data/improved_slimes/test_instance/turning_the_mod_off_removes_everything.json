@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:turning_the_mod_off_removes_everything",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}
