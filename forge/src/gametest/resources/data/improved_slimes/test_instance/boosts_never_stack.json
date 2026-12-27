@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:boosts_never_stack",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:magma_cubes_can_be_left_alone",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}
