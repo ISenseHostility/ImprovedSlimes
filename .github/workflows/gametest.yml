@@ -1,0 +1,60 @@
+name: gametest
+# Runs the GameTests in common/src/gametest on every loader the branch has.
+on:
+  push:
+    branches:
+      - master
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  prepare-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.result }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Preparing matrix
+        id: set-matrix
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const settingsGradle = fs.readFileSync('settings.gradle', 'utf8');
+            const includePattern = /^(?!\s*\/\/)\s*include\s*\(\s*(['"]([^'"]+)['"](?:,\s*['"]([^'"]+)['"])*\s*)\)/gm;
+            const includes = [...settingsGradle.matchAll(includePattern)]
+              .flatMap(match => match[0].match(/['"]([^'"]+)['"]/g).map(item => item.replace(/['"]/g, '')));
+            return {
+              loader: ['fabric', 'forge', 'neoforge'].filter(loader => includes.includes(loader))
+            };
+  gametest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{fromJson(needs.prepare-matrix.outputs.matrix)}}
+      fail-fast: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v3
+      # Gradle runs on the mod's Java version, but on at least Java 21, which the build plugins need. Gradle finds an
+      # older Java for the mod itself (like 17 for 1.20.1) on the runner, the same way the publish workflows do.
+      - name: Reading Java version from properties
+        shell: bash
+        run: |
+          version=$(grep -E '^java_version\s*=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          echo "version=$(( version > 21 ? version : 21 ))" >> $GITHUB_OUTPUT
+        id: java-version
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ steps.java-version.outputs.version }}
+          distribution: temurin
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Run game tests
+        run: ./gradlew :${{ matrix.loader }}:runGameTestServer
+    needs: prepare-matrix

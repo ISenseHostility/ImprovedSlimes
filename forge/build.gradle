@@ -24,11 +24,19 @@ legacyForge {
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
             programArgument '--nogui'
         }
+        // Runs the GameTests in common/src/gametest and forge/src/gametest, then stops the server.
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('runs/gameTestServer')
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
     }
 
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
@@ -37,6 +45,23 @@ apply from: rootProject.file('repositories.gradle')
 apply from: 'dependencies.gradle'
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
+
+// Forge 1.20.1 runs the game tests in the world from server.properties, a normal world by default, where they end up
+// underground. Start each run in a fresh flat world instead, like the vanilla game test server.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    def runDir = file('runs/gameTestServer')
+    doFirst {
+        project.delete(new File(runDir, 'world'))
+        def propertiesFile = new File(runDir, 'server.properties')
+        def properties = new Properties()
+        if (propertiesFile.exists()) {
+            propertiesFile.withInputStream { properties.load(it) }
+        }
+        properties.setProperty('level-type', 'minecraft:flat')
+        runDir.mkdirs()
+        propertiesFile.withOutputStream { properties.store(it, null) }
+    }
+}
 
 // Forge 1.20.1 runs on SRG names: the jar that gets published is the reobfuscated one.
 jar.finalizedBy('reobfJar')

@@ -17,6 +17,14 @@ apply from: rootProject.file('repositories.gradle')
 apply from: 'dependencies.gradle'
 
 configurations {
+    commonGametestJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonGametestResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
     commonJava {
         canBeResolved = false
         canBeConsumed = true
@@ -32,6 +40,9 @@ configurations {
 }
 
 sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
     generated {
         resources {
             srcDir 'src/generated/resources'
@@ -40,6 +51,8 @@ sourceSets {
 }
 
 artifacts {
+    commonGametestJava sourceSets.gametest.java.sourceDirectories.singleFile
+    commonGametestResources sourceSets.gametest.resources.sourceDirectories.singleFile
     commonJava sourceSets.main.java.sourceDirectories.singleFile
     commonResources sourceSets.main.resources.sourceDirectories.singleFile
     commonGeneratedResources sourceSets.generated.resources.sourceDirectories.singleFile
