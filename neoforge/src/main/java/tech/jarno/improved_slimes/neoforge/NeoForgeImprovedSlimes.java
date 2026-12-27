@@ -7,6 +7,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import tech.jarno.improved_slimes.ImprovedSlimes;
 import tech.jarno.improved_slimes.event.GameEvents;
@@ -16,6 +17,7 @@ public class NeoForgeImprovedSlimes {
     public NeoForgeImprovedSlimes(ModContainer modContainer, IEventBus modEventBus) {
         Balm.initializeMod(ImprovedSlimes.MOD_ID, new NeoForgeLoadContext(modContainer, modEventBus), new ImprovedSlimes(false, Mob::getSpawnType));
         NeoForge.EVENT_BUS.addListener(NeoForgeImprovedSlimes::onLivingDamage);
+        NeoForge.EVENT_BUS.addListener(NeoForgeImprovedSlimes::onDatapackSync);
     }
 
     /**
@@ -24,5 +26,12 @@ public class NeoForgeImprovedSlimes {
      */
     private static void onLivingDamage(LivingDamageEvent.Pre event) {
         event.setNewDamage(GameEvents.onLivingDamage(event.getEntity(), event.getSource(), event.getNewDamage()));
+    }
+
+    /** Fires for every player who joins, and once without a player after /reload. */
+    private static void onDatapackSync(OnDatapackSyncEvent event) {
+        if (event.getPlayer() == null) {
+            GameEvents.onDatapacksReloaded(event.getPlayerList().getServer());
+        }
     }
 }
