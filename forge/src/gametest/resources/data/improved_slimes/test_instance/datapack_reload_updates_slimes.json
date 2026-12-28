@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "improved_slimes:datapack_reload_updates_slimes",
+  "structure": "improved_slimes:empty",
+  "max_ticks": 100,
+  "required": true
+}
