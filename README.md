@@ -38,7 +38,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 - **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
 - **👑 A rare slime:** a 0.5% chance for a naturally spawned slime to become Bob, a size 6 giant.
 - **🌋 Magma cubes too:** the slime's fiery cousins get the same boosts, with their own settings. Fire can't hurt them, so their weakness is magic. One setting turns them off.
-- **⚙️ Every number is a setting:** health, resistances and damage for slimes and magma cubes, the rare slime's chance and size, all in one config file.
+- **⚙️ Every number is a setting:** health, resistances and damage for slimes and magma cubes, the rare slime's chance, size and extra drops, all in one config file.
 - **🧪 Datapack friendly:** tags decide which mobs are changed, which damage they resist and which damage they're weak to.
 - **♻️ Safe for existing worlds:** no new blocks, items or entities. The boosts are attribute modifiers that are replaced, never stacked, every time a slime loads, so changing the config updates slimes that already exist, and one setting takes the boosts off again before you uninstall.
 - **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
@@ -48,7 +48,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 
 <img src="branding/stats.png" alt="Default changes: health ×2 for small and ×1.5 for large slimes, most damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
 
-When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod gives it three attribute modifiers: **max health**, **attack damage** and **knockback resistance**. Because they are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config or the datapacks are reloaded.
+When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod boosts three of its attributes: **max health**, **attack damage** and **knockback resistance**. Because the boosts are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config or the datapacks are reloaded.
 
 Whenever a slime takes damage, the mod checks the damage type:
 
@@ -68,6 +68,7 @@ Every slime that spawns naturally has a **0.5% chance** to become a rare slime. 
 - Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or `/summon` keep the size they were given.
 - Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. A slime that can't grow at all stays an ordinary slime.
 - When Bob dies, he splits like any slime. His little ones inherit the name, but they're ordinary slimes.
+- Want a reward for beating him? Set `rareSlime.extraDrops`, and he drops that many slimeballs. A rare magma cube drops magma cream. It's off by default.
 - The name is translatable: resource packs can rename him through the `improved_slimes.rare_slime.name` key.
 
 <a name="installation"></a>
@@ -130,6 +131,8 @@ weakness = 1.3
 [rareSlime]
 # Chance, in percent (0 to 100), that a naturally spawned slime becomes a rare slime.
 chance = 0.5
+# How many slimeballs a rare slime drops when it dies (0 to 64), on top of what slimes normally drop. Magma cubes drop magma cream instead. 0 turns this off.
+extraDrops = 0
 # Size of rare slimes (1 to 127). The biggest natural slime is size 4. A rare slime that wouldn't fit where it spawns is made as big as fits.
 size = 6
 
@@ -156,10 +159,11 @@ knockback = 2.0
 | `magmaCubes.largeHealth` | `1.5` | Health multiplier for magma cubes of size 3 and up. Rare magma cubes use `health.rareSlimes`. |
 | `magmaCubes.damageResistance` | `1.5` | Damage in the resistance tag is divided by this. `1` turns it off. |
 | `magmaCubes.knockbackResistance` | `2.0` | Knockback is divided by this. `1` turns it off. |
-| `magmaCubes.strength` | `1.35` | Attack damage multiplier. `1` turns it off. |
+| `magmaCubes.strength` | `1.35` | Attack damage multiplier. `1` turns it off. A magma cube's hit always does at least 2 damage before armor. |
 | `magmaCubes.weakness` | `1.3` | Multiplier for damage in the magma cube weakness tag. `1` makes it normal damage. |
 | `rareSlime.chance` | `0.5` | Percent chance (0 to 100) for a naturally spawned slime to be a rare slime. `0` turns them off. |
 | `rareSlime.size` | `6` | Size of rare slimes, from 1 to 127. A rare slime is made smaller if it wouldn't fit where it spawns. |
+| `rareSlime.extraDrops` | `0` | How many slimeballs (0 to 64) a rare slime drops when it dies, on top of its normal drops. Rare magma cubes drop magma cream. `0` turns it off. |
 
 Health multipliers and damage resistances can't go below 0.1, so a 0 can't leave slimes with almost no health or make them take a hundred times the damage.
 

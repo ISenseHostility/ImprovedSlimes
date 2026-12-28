@@ -1,5 +1,15 @@
 # Changelog
 
+## 20.1.0.5
+
+### Fixed
+
+- Magma cubes didn't get their full attack boost. The game adds 2 damage to every magma cube hit, and the boost skipped that part, so they only hit 12 to 23% harder instead of 35%. Now the whole hit is boosted: before armor and on Normal difficulty, a large magma cube does 8.1 damage instead of 7.4, and a small one 4.05 instead of 3.35. To soften them, lower `magmaCubes.strength`.
+
+### Added
+
+- Bob can leave a reward. The new `rareSlime.extraDrops` setting is how many slimeballs a rare slime drops when it dies, up to 64, on top of what slimes normally drop. Rare magma cubes drop magma cream instead. It's 0 by default, so nothing changes unless you turn it on.
+
 ## 20.1.0.4
 
 ### Changed
