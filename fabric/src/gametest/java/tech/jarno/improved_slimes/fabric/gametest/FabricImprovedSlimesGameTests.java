@@ -56,6 +56,11 @@ public class FabricImprovedSlimesGameTests {
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void magmaCubesHitHarder(GameTestHelper helper) {
+        ImprovedSlimesGameTests.magmaCubesHitHarder(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void magmaCubesHaveTheirOwnSettings(GameTestHelper helper) {
         ImprovedSlimesGameTests.magmaCubesHaveTheirOwnSettings(helper);
     }
@@ -83,6 +88,11 @@ public class FabricImprovedSlimesGameTests {
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void bobsChildrenAreOrdinary(GameTestHelper helper) {
         ImprovedSlimesGameTests.bobsChildrenAreOrdinary(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void rareSlimesCanDropExtras(GameTestHelper helper) {
+        ImprovedSlimesGameTests.rareSlimesCanDropExtras(helper);
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
