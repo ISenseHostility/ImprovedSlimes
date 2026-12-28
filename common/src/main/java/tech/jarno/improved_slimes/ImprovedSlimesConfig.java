@@ -70,6 +70,10 @@ public class ImprovedSlimesConfig {
         @Comment("Size of rare slimes (1 to 127). The biggest natural slime is size 4. A rare slime that wouldn't fit where it spawns is made as big as fits.")
         @Range(min = "1", max = "127")
         public int size = 6;
+
+        @Comment("How many slimeballs a rare slime drops when it dies (0 to 64), on top of what slimes normally drop. Magma cubes drop magma cream instead. 0 turns this off.")
+        @Range(min = "0", max = "64")
+        public int extraDrops = 0;
     }
 
     public static class MagmaCubes {

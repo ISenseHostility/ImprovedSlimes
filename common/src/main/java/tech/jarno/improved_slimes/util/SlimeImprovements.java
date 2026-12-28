@@ -4,6 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -16,6 +17,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.gamerules.GameRules;
 import tech.jarno.improved_slimes.ImprovedSlimes;
 import tech.jarno.improved_slimes.ImprovedSlimesConfig;
 
@@ -57,8 +62,13 @@ public final class SlimeImprovements {
 
     private static final Identifier HEALTH_BOOST = ImprovedSlimes.id("health_boost");
     private static final Identifier ATTACK_BOOST = ImprovedSlimes.id("attack_boost");
+    private static final Identifier FLAT_ATTACK_BOOST = ImprovedSlimes.id("flat_attack_boost");
     private static final Identifier KNOCKBACK_RESISTANCE = ImprovedSlimes.id("knockback_resistance");
 
+    /** What a magma cube's hits do on top of its attack damage attribute. The game adds it after every modifier. */
+    private static final double MAGMA_CUBE_EXTRA_DAMAGE = 2;
+    /** The most slimeballs a rare slime can drop on top of its normal drops: one stack. */
+    private static final int MAX_EXTRA_DROPS = 64;
     /** Slimes of this size and up count as large. Natural slimes are size 1, 2 or 4. */
     private static final int LARGE_SLIME_SIZE = 3;
     /**
@@ -111,10 +121,22 @@ public final class SlimeImprovements {
 
     /**
      * Called when a slime dies, before it splits. The game copies a slime's tags to the slimes it splits into, so
-     * without this Bob's children would count as rare slimes too. They still inherit his name.
+     * without this Bob's children would count as rare slimes too. They still inherit his name. This is also when a rare
+     * slime leaves its extra drops, if the config gives it any.
      */
     public static void onDeath(AbstractCubeMob slime) {
+        if (isRare(slime) && isAffected(slime)) {
+            dropExtras(slime, ImprovedSlimes.config());
+        }
         slime.removeTag(RARE_TAG);
+    }
+
+    private static void dropExtras(AbstractCubeMob slime, ImprovedSlimesConfig config) {
+        final int count = Math.clamp(config.rareSlime.extraDrops, 0, MAX_EXTRA_DROPS);
+        if (count > 0 && slime.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_DROPS)) {
+            final Item item = slime instanceof MagmaCube ? Items.MAGMA_CREAM : Items.SLIME_BALL;
+            slime.spawnAtLocation(level, new ItemStack(item, count));
+        }
     }
 
     /**
@@ -200,7 +222,12 @@ public final class SlimeImprovements {
         }
 
         setMultiplier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, Math.max(MIN_FACTOR, health));
-        setMultiplier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, Math.max(0, stats.strength()));
+        final double strength = Math.max(0, stats.strength());
+        setMultiplier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, strength);
+        // The multiplier can't reach the extra damage of a magma cube, so its share is added to the attribute. The
+        // multiplier above scales what's added here too, which is why it's divided by the strength.
+        final double flatBoost = strength > 0 ? stats.extraDamage() * (strength - 1) / strength : 0;
+        setModifier(slime, Attributes.ATTACK_DAMAGE, FLAT_ATTACK_BOOST, flatBoost, AttributeModifier.Operation.ADD_VALUE);
 
         // Knockback is scaled by (1 - knockback resistance), so dividing it by k means a resistance of 1 - 1/k.
         final double knockbackDivisor = Math.max(1, stats.knockbackResistance());
@@ -210,6 +237,7 @@ public final class SlimeImprovements {
     private static void removeModifiers(AbstractCubeMob slime) {
         setModifier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setModifier(slime, Attributes.ATTACK_DAMAGE, FLAT_ATTACK_BOOST, 0, AttributeModifier.Operation.ADD_VALUE);
         setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 0, AttributeModifier.Operation.ADD_VALUE);
     }
 
@@ -232,17 +260,17 @@ public final class SlimeImprovements {
 
     /** The numbers for one kind of cube mob. Magma cubes have their own; every other one uses the slime numbers. */
     private record Stats(double smallHealth, double largeHealth, double damageResistance, double knockbackResistance,
-                         double strength, double weakness, TagKey<DamageType> weaknesses) {
+                         double strength, double extraDamage, double weakness, TagKey<DamageType> weaknesses) {
 
         static Stats of(AbstractCubeMob slime, ImprovedSlimesConfig config) {
             if (slime instanceof MagmaCube) {
                 final ImprovedSlimesConfig.MagmaCubes magma = config.magmaCubes;
                 return new Stats(magma.smallHealth, magma.largeHealth, magma.damageResistance, magma.knockbackResistance,
-                        magma.strength, magma.weakness, MAGMA_CUBE_WEAKNESSES);
+                        magma.strength, MAGMA_CUBE_EXTRA_DAMAGE, magma.weakness, MAGMA_CUBE_WEAKNESSES);
             }
 
             return new Stats(config.health.smallSlimes, config.health.largeSlimes, config.resistance.damage,
-                    config.resistance.knockback, config.boost.strength, config.boost.weakness, SLIME_WEAKNESSES);
+                    config.resistance.knockback, config.boost.strength, 0, config.boost.weakness, SLIME_WEAKNESSES);
         }
     }
 }
