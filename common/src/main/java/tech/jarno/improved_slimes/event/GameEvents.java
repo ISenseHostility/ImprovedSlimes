@@ -4,6 +4,7 @@ import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.event.ConfigReloadedEvent;
 import net.blay09.mods.balm.api.event.EntityAddedEvent;
 import net.blay09.mods.balm.api.event.LivingDamageEvent;
+import net.blay09.mods.balm.api.event.LivingDeathEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -77,5 +78,11 @@ public class GameEvents {
         }
 
         event.setDamageAmount(SlimeImprovements.adjustDamage(slime, event.getDamageSource(), event.getDamageAmount()));
+    }
+
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Slime slime && !slime.level().isClientSide()) {
+            SlimeImprovements.onDeath(slime);
+        }
     }
 }

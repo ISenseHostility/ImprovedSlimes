@@ -72,6 +72,11 @@ public class ForgeImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void magmaCubesHitHarder(GameTestHelper helper) {
+        ImprovedSlimesGameTests.magmaCubesHitHarder(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void magmaCubesHaveTheirOwnSettings(GameTestHelper helper) {
         ImprovedSlimesGameTests.magmaCubesHaveTheirOwnSettings(helper);
     }
@@ -99,6 +104,11 @@ public class ForgeImprovedSlimesGameTests {
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void bobsChildrenAreOrdinary(GameTestHelper helper) {
         ImprovedSlimesGameTests.bobsChildrenAreOrdinary(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void rareSlimesCanDropExtras(GameTestHelper helper) {
+        ImprovedSlimesGameTests.rareSlimesCanDropExtras(helper);
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
