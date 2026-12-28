@@ -5,6 +5,7 @@
 ### Changed
 
 - Improved Slimes is now open source under the MIT License. You can use, change and share it freely, as long as the copyright and license notice stay with it.
+- Slimes that are loaded are now updated right away when you reload datapacks with `/reload`. A change to the `improved_slimes:affected` tag used to wait until a slime's chunk loaded again or the config was reloaded.
 
 ## 20.1.0.3
 
