@@ -5,6 +5,7 @@ import net.blay09.mods.balm.api.event.BalmEvents;
 import net.blay09.mods.balm.api.event.ConfigReloadedEvent;
 import net.blay09.mods.balm.api.event.EntityAddedEvent;
 import net.blay09.mods.balm.api.event.LivingDamageEvent;
+import net.blay09.mods.balm.api.event.LivingDeathEvent;
 import net.blay09.mods.balm.api.module.BalmModule;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
@@ -61,6 +62,7 @@ public class ImprovedSlimes implements BalmModule {
     public void registerEvents(BalmEvents events) {
         events.onEvent(EntityAddedEvent.class, GameEvents::onEntityAdded);
         events.onEvent(LivingDamageEvent.class, GameEvents::onLivingDamage);
+        events.onEvent(LivingDeathEvent.class, GameEvents::onLivingDeath);
         events.onEvent(ConfigReloadedEvent.class, event -> GameEvents.onConfigReloaded(event, configId));
     }
 }
