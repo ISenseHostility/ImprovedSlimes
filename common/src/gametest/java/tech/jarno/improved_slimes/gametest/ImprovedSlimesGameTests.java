@@ -19,8 +19,13 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tech.jarno.improved_slimes.ImprovedSlimes;
@@ -59,12 +64,14 @@ public final class ImprovedSlimesGameTests {
             new TestCase("other_damage_is_normal", ImprovedSlimesGameTests::otherDamageIsNormal),
             new TestCase("tags_decide_what_changes", ImprovedSlimesGameTests::tagsDecideWhatChanges),
             new TestCase("magma_cubes_get_the_same_boosts", ImprovedSlimesGameTests::magmaCubesGetTheSameBoosts),
+            new TestCase("magma_cubes_hit_harder", ImprovedSlimesGameTests::magmaCubesHitHarder),
             new TestCase("magma_cubes_have_their_own_settings", ImprovedSlimesGameTests::magmaCubesHaveTheirOwnSettings),
             new TestCase("magma_cubes_can_be_left_alone", ImprovedSlimesGameTests::magmaCubesCanBeLeftAlone),
             new TestCase("natural_slimes_become_bob", ImprovedSlimesGameTests::naturalSlimesBecomeBob),
             new TestCase("only_natural_slimes_become_bob", ImprovedSlimesGameTests::onlyNaturalSlimesBecomeBob),
             new TestCase("bob_is_made_to_fit", ImprovedSlimesGameTests::bobIsMadeToFit),
             new TestCase("bobs_children_are_ordinary", ImprovedSlimesGameTests::bobsChildrenAreOrdinary),
+            new TestCase("rare_slimes_can_drop_extras", ImprovedSlimesGameTests::rareSlimesCanDropExtras),
             new TestCase("boosts_never_stack", ImprovedSlimesGameTests::boostsNeverStack),
             new TestCase("turning_the_mod_off_removes_everything", ImprovedSlimesGameTests::turningTheModOffRemovesEverything),
             new TestCase("config_reload_updates_slimes", ImprovedSlimesGameTests::configReloadUpdatesSlimes),
@@ -191,12 +198,33 @@ public final class ImprovedSlimesGameTests {
         }, () -> {
             checkHealth(helper, spawn(helper, MAGMA_CUBE, 2), 4 * 2);
             checkHealth(helper, spawn(helper, MAGMA_CUBE, 4), 16 * 1.5);
-            checkAttribute(helper, spawn(helper, MAGMA_CUBE, 4), Attributes.ATTACK_DAMAGE, 4 * 1.35);
+            check(helper, "a hit", hitDamage(helper, MAGMA_CUBE, 4), 6 * 1.35);
             check(helper, "knockback", knockBack(spawn(helper, MAGMA_CUBE, 4)), 0.5);
             checkDamage(helper, MAGMA_CUBE, DamageTypes.MOB_ATTACK, 12, normal[0] / 1.5);
             MAGIC.forEach(type -> checkDamage(helper, MAGMA_CUBE, type, 6, 6 * 1.3));
             checkDamage(helper, MAGMA_CUBE, DamageTypes.LAVA, 6, 0);
         });
+        finish(helper);
+    }
+
+    /** Lets magma cubes hit something: their hits do 2 more damage than their attack damage attribute says. */
+    public static void magmaCubesHitHarder(GameTestHelper helper) {
+        with(config -> config.enabled = false, () -> {
+            check(helper, "a small magma cube's hit without the mod", hitDamage(helper, MAGMA_CUBE, 1), 3);
+            check(helper, "a large magma cube's hit without the mod", hitDamage(helper, MAGMA_CUBE, 4), 6);
+        });
+        with(config -> {
+        }, () -> {
+            check(helper, "a small magma cube's hit", hitDamage(helper, MAGMA_CUBE, 1), 3 * 1.35);
+            check(helper, "a medium magma cube's hit", hitDamage(helper, MAGMA_CUBE, 2), 4 * 1.35);
+            check(helper, "a large magma cube's hit", hitDamage(helper, MAGMA_CUBE, 4), 6 * 1.35);
+            check(helper, "a large slime's hit", hitDamage(helper, SLIME, 4), 4 * 1.35);
+        });
+        with(config -> config.magmaCubes.strength = 0.5, () -> check(helper, "half a hit", hitDamage(helper, MAGMA_CUBE, 4), 3));
+        with(config -> config.magmaCubes.strength = 1, () -> check(helper, "a normal hit", hitDamage(helper, MAGMA_CUBE, 4), 6));
+        with(config -> config.magmaCubes.strength = 2, () -> check(helper, "a double hit", hitDamage(helper, MAGMA_CUBE, 4), 12));
+        // The part the game adds itself is always left.
+        with(config -> config.magmaCubes.strength = 0, () -> check(helper, "the weakest hit", hitDamage(helper, MAGMA_CUBE, 4), 2));
         finish(helper);
     }
 
@@ -213,7 +241,7 @@ public final class ImprovedSlimesGameTests {
         }, () -> {
             checkHealth(helper, spawn(helper, MAGMA_CUBE, 2), 4 * 5);
             checkHealth(helper, spawn(helper, MAGMA_CUBE, 4), 16 * 4);
-            checkAttribute(helper, spawn(helper, MAGMA_CUBE, 4), Attributes.ATTACK_DAMAGE, 4 * 2);
+            check(helper, "a hit", hitDamage(helper, MAGMA_CUBE, 4), 6 * 2);
             check(helper, "knockback", knockBack(spawn(helper, MAGMA_CUBE, 4)), 0.25);
             checkDamage(helper, MAGMA_CUBE, DamageTypes.MOB_ATTACK, 12, normal[0] / 3);
             checkDamage(helper, MAGMA_CUBE, DamageTypes.MAGIC, 6, 9);
@@ -314,6 +342,41 @@ public final class ImprovedSlimesGameTests {
                 child.discard();
             }
         });
+        finish(helper);
+    }
+
+    public static void rareSlimesCanDropExtras(GameTestHelper helper) {
+        with(config -> config.rareSlime.chance = 100,
+                () -> check(helper, "drops by default", dropsOfRare(helper, SLIME, Items.SLIME_BALL), 0));
+        with(config -> {
+            config.rareSlime.chance = 100;
+            config.rareSlime.extraDrops = 7;
+        }, () -> {
+            check(helper, "slimeballs from a rare slime", dropsOfRare(helper, SLIME, Items.SLIME_BALL), 7);
+            // Size 2 has no drops of its own.
+            check(helper, "slimeballs from an ordinary slime", dropsOf(helper, spawn(helper, SLIME, 2), Items.SLIME_BALL), 0);
+
+            // Bob from before the mod was turned off.
+            final Slime bob = spawn(helper, SLIME, 1, EntitySpawnReason.NATURAL);
+            checkBob(helper, bob, 6);
+            ImprovedSlimes.config().enabled = false;
+            check(helper, "slimeballs with the mod turned off", dropsOf(helper, bob, Items.SLIME_BALL), 0);
+            ImprovedSlimes.config().enabled = true;
+
+            final ServerLevel level = helper.getLevel();
+            level.getGameRules().set(GameRules.MOB_DROPS, false, level.getServer());
+            try {
+                check(helper, "slimeballs with mob drops turned off", dropsOfRare(helper, SLIME, Items.SLIME_BALL), 0);
+            } finally {
+                level.getGameRules().set(GameRules.MOB_DROPS, true, level.getServer());
+            }
+        });
+        with(config -> {
+            config.rareSlime.chance = 100;
+            config.rareSlime.extraDrops = 7;
+            // Magma cubes of size 1 have no drops of their own. Bigger ones sometimes drop magma cream.
+            config.rareSlime.size = 1;
+        }, () -> check(helper, "magma cream from a rare magma cube", dropsOfRare(helper, MAGMA_CUBE, Items.MAGMA_CREAM), 7));
         finish(helper);
     }
 
@@ -472,6 +535,46 @@ public final class ImprovedSlimesGameTests {
         final float taken = health - slime.getHealth();
         slime.discard();
         return taken;
+    }
+
+    /** How much health an iron golem loses when a slime of this size bumps into it. */
+    private static float hitDamage(GameTestHelper helper, EntityType<? extends Slime> type, int size) {
+        final Slime slime = spawn(helper, type, size);
+        final ServerLevel level = helper.getLevel();
+        final IronGolem golem = EntityType.IRON_GOLEM.create(level, EntitySpawnReason.LOAD);
+        check(helper, golem != null, "can't make an iron golem");
+        golem.setNoAi(true);
+        golem.setPos(slime.position());
+        check(helper, level.addFreshEntity(golem), "can't spawn an iron golem");
+        // Slimes without AI don't hurt anything.
+        slime.setNoAi(false);
+        final float health = golem.getHealth();
+        slime.push(golem);
+        final float lost = health - golem.getHealth();
+        slime.discard();
+        golem.discard();
+        return lost;
+    }
+
+    private static int dropsOfRare(GameTestHelper helper, EntityType<? extends Slime> type, Item item) {
+        final Slime bob = spawn(helper, type, 1, EntitySpawnReason.NATURAL);
+        checkBob(helper, bob, ImprovedSlimes.config().rareSlime.size);
+        return dropsOf(helper, bob, item);
+    }
+
+    /** Kills the slime, and counts how many of the item it drops. Takes everything it dropped away. */
+    private static int dropsOf(GameTestHelper helper, Slime slime, Item item) {
+        hurt(slime, DamageTypes.GENERIC, 1000);
+        check(helper, slime.isDeadOrDying(), "the slime should be dead");
+        int count = 0;
+        for (ItemEntity drop : helper.getLevel().getEntitiesOfClass(ItemEntity.class, slime.getBoundingBox().inflate(1))) {
+            if (drop.getItem().is(item)) {
+                count += drop.getItem().getCount();
+            }
+            drop.discard();
+        }
+        slime.discard();
+        return count;
     }
 
     /** How much health a fresh size 4 slime loses each time poison hurts it. */
