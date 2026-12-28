@@ -2,6 +2,10 @@
   "values": [
     "#minecraft:is_fire",
     "minecraft:magic",
-    "minecraft:indirect_magic"
+    "minecraft:indirect_magic",
+    {
+      "id": "#neoforge:is_poison",
+      "required": false
+    }
   ]
 }
