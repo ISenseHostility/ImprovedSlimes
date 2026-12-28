@@ -7,11 +7,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -116,6 +118,16 @@ public final class ImprovedSlimesGameTests {
             MAGIC.forEach(type -> checkDamage(helper, SLIME, type, 6, 6 * 1.3));
         });
         with(config -> config.boost.weakness = 2, () -> checkDamage(helper, SLIME, DamageTypes.ON_FIRE, 6, 12));
+        finish(helper);
+    }
+
+    /** Uses the effect itself instead of a damage type, because NeoForge gives poison a damage type of its own. */
+    public static void poisonHurtsMore(GameTestHelper helper) {
+        for (EntityType<? extends Slime> type : List.of(SLIME, MAGMA_CUBE)) {
+            with(config -> config.enabled = false, () -> check(helper, "poison damage without the mod", poisonDamage(helper, type), 1));
+            with(config -> {
+            }, () -> check(helper, "poison damage", poisonDamage(helper, type), 1.3));
+        }
         finish(helper);
     }
 
@@ -358,6 +370,28 @@ public final class ImprovedSlimesGameTests {
         finish(helper);
     }
 
+    /** Reloads the datapacks like /reload does. The slime picks up changed settings, so it's brought up to date. */
+    public static void datapackReloadUpdatesSlimes(GameTestHelper helper) {
+        final Slime[] slime = new Slime[1];
+        with(config -> {
+        }, () -> {
+            slime[0] = spawn(helper, SLIME, 4);
+            slime[0].setHealth(12);
+        });
+        with(config -> config.health.largeSlimes = 3, () -> {
+            check(helper, "max health before the reload", slime[0].getMaxHealth(), 24);
+            reloadDatapacks(helper);
+            check(helper, "max health after the reload", slime[0].getMaxHealth(), 48);
+            check(helper, "health after the reload", slime[0].getHealth(), 24);
+        });
+        with(config -> config.enabled = false, () -> {
+            reloadDatapacks(helper);
+            checkNoBoosts(helper, slime[0]);
+            check(helper, "health after turning the mod off", slime[0].getHealth(), 8);
+        });
+        finish(helper);
+    }
+
     /** Removes the test's slimes, so a config reload in another test has nothing to do with them. */
     private static void finish(GameTestHelper helper) {
         helper.getLevel().getEntitiesOfClass(Slime.class, new AABB(helper.absolutePos(MIDDLE)).inflate(2)).forEach(Entity::discard);
@@ -416,6 +450,22 @@ public final class ImprovedSlimesGameTests {
         final float taken = health - slime.getHealth();
         slime.discard();
         return taken;
+    }
+
+    /** How much health a fresh size 4 slime loses each time poison hurts it. */
+    private static float poisonDamage(GameTestHelper helper, EntityType<? extends Slime> type) {
+        final Slime slime = spawn(helper, type, 4);
+        final float health = slime.getHealth();
+        MobEffects.POISON.applyEffectTick(slime, 0);
+        final float taken = health - slime.getHealth();
+        slime.discard();
+        return taken;
+    }
+
+    /** Runs the whole reload, with the loader's own events. On the server's thread, this returns when it's done. */
+    private static void reloadDatapacks(GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        server.reloadResources(server.getPackRepository().getSelectedIds()).join();
     }
 
     /** How fast a hit with a strength of 1 pushes the slime away, from a standstill. */

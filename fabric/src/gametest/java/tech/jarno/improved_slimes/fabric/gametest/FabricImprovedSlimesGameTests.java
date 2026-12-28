@@ -36,6 +36,11 @@ public class FabricImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void poisonHurtsMore(GameTestHelper helper) {
+        ImprovedSlimesGameTests.poisonHurtsMore(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public void otherDamageIsNormal(GameTestHelper helper) {
         ImprovedSlimesGameTests.otherDamageIsNormal(helper);
     }
@@ -93,5 +98,10 @@ public class FabricImprovedSlimesGameTests {
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public void configReloadUpdatesSlimes(GameTestHelper helper) {
         ImprovedSlimesGameTests.configReloadUpdatesSlimes(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void datapackReloadUpdatesSlimes(GameTestHelper helper) {
+        ImprovedSlimesGameTests.datapackReloadUpdatesSlimes(helper);
     }
 }

@@ -44,6 +44,11 @@ public class ForgeImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void poisonHurtsMore(GameTestHelper helper) {
+        ImprovedSlimesGameTests.poisonHurtsMore(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void otherDamageIsNormal(GameTestHelper helper) {
         ImprovedSlimesGameTests.otherDamageIsNormal(helper);
     }
@@ -101,5 +106,10 @@ public class ForgeImprovedSlimesGameTests {
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void configReloadUpdatesSlimes(GameTestHelper helper) {
         ImprovedSlimesGameTests.configReloadUpdatesSlimes(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void datapackReloadUpdatesSlimes(GameTestHelper helper) {
+        ImprovedSlimesGameTests.datapackReloadUpdatesSlimes(helper);
     }
 }
