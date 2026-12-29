@@ -21,18 +21,16 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, compose, S, frame, scaled, fireflies, ready, param } = PX;
+  const { C, px, vGradient, glow, draw, compose, S, frame, fireflies, sway, loop, hopper, glint, rising, show, param } = PX;
   const W = 200, H = 20, SCALE = 8;
   const title = param('title', 'Section');
   const iconName = param('icon', 'slime');
   document.querySelector('.back').textContent = title;
   document.querySelector('.front i').textContent = title;
 
-  document.fonts.ready.then(paint);
+  document.fonts.ready.then(() => show(W, H, SCALE, paint, 24));
 
-  function paint() {
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+  function paint(c) {
     vGradient(c, 0, 0, W, H, [C.n4, C.n3, C.n2]);
     const inside = frame(c, W, H, 3, C.ink, null);
 
@@ -42,36 +40,48 @@
     // Fireflies to the right of the title, and a slime family hopping home.
     const titleEnd = Math.ceil((200 + document.querySelector('.title').offsetWidth) / SCALE) + 6;
     fireflies(c, titleEnd, 3, W - 34 - titleEnd, H - 7, Math.max(0, W - 34 - titleEnd) * 0.3, title.length * 31 + 5);
-    draw(c, S.slime(11, 10), W - 18, H - 14);
-    draw(c, S.slime(8, 7), W - 30, H - 11);
-    draw(c, S.bubble(1), W - 30, 4);
-    draw(c, S.bubble(1), W - 22, 2);
+    rising(c, 1, W - 30, 4, 11, 1);
+    rising(c, 1, W - 22, 2, 9, 1);
+    hopper(c, W - 18, H - 14, 11, 10, (loop() - 0.45) / 0.5, 3);
+    hopper(c, W - 30, H - 11, 8, 7, (loop() - 0.04) / 0.45, 4);
 
-    // Icon slot on the left.
+    // Icon slot on the left. Every icon moves a little.
+    const bob = Math.round(0.8 * sway()), dot = (color) => ({ w: 1, h: 1, data: [[color]] });
+    /** The parts of a twinkle at (x, y): a dot that grows to a small star while `shine` goes up to 1. */
+    const twinkles = (spots, shine, color) => spots.flatMap(([x, y]) => (shine < 0.3 ? [] : [
+      ...(shine > 0.75 ? [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => [dot(color), x + i, y + j]) : []), [dot('#ffffff'), x, y]]));
     const icons = {
-      slime: () => S.slime(13, 12),
-      star: () => S.star(),
-      shield: () => S.shield(),
-      crown: () => S.crown(true),
-      gear: () => S.gear(15),
+      slime: () => {
+        // Squashes and stretches on the spot, and blinks
+        const squash = Math.round(0.8 * sway()), mood = loop() > 0.75 && loop() < 0.9 ? 'sleepy' : 'happy';
+        const spr = S.slime(13 + 2 * Math.max(0, squash), 12 - squash, { mood, big: true });
+        return compose(17, 16, [[spr, (17 - spr.w) / 2, 15 - spr.h]]);
+      },
+      star: () => compose(15, 15, [[S.star(), 2, 2], ...twinkles([[2, 3], [12, 11]], sway(), C.lime)]),
+      shield: () => glint(S.shield(), (loop() - 0.1) / 0.6),
+      crown: () => {
+        // Jumps up and shines when it's back
+        const up = Math.round(3 * Math.max(0, sway()));
+        return compose(17, 15, [[glint(S.crown(true), (loop() - 0.5) / 0.45), 1, 3 - up]]);
+      },
+      gear: () => S.gear(15, loop() * Math.PI / 4),
       puzzle: () => S.puzzle(),
       question: () => S.question(),
       hammer: () => S.hammer(),
-      bubble: () => S.speech(),
+      bubble: () => S.speech([3, 0, 1, 2][Math.floor(loop() * 4)]),
       book: () => S.book(),
       arrow: () => {
         const a = S.arrow(), t = S.tray();
-        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, 0]]);
+        return compose(t.w, a.h + t.h, [[t, 0, a.h - 1], [a, 1, 1 + bob]]);
       },
     };
     const spr = icons[iconName]();
+    const dx = iconName === 'puzzle' ? Math.max(0, bob) : 0, dy = { question: bob, hammer: sway(2) > 0.6 ? 1 : 0 }[iconName] || 0;
     const slot = { x: 3, y: 1, w: 18, h: 18 };
     glow(c, slot.x + slot.w / 2, slot.y + slot.h / 2, 11, [C.n4, C.n5], (x, y) => inside(x, y) && y > 1 && y < H - 2);
-    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2), slot.y + Math.floor((slot.h - spr.h) / 2));
+    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2) + dx, slot.y + Math.floor((slot.h - spr.h) / 2) + dy);
 
     frame(c, W, H, 3, C.ink, null);
-    document.getElementById('art').prepend(scaled(art, SCALE));
-    ready();
   }
 </script>
 </body>

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/banner.png" alt="Improved Slimes" width="100%">
+<img src="branding/banner.gif" alt="Improved Slimes" width="100%">
 
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/721551?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=132a22&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/improved-slimes)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/ImprovedSlimes?style=for-the-badge&label=Release&labelColor=132a22&color=72c74d)](https://github.com/ISenseHostility/ImprovedSlimes/tags)
@@ -22,14 +22,14 @@
 </div>
 
 <a name="about"></a>
-<img src="branding/headers/about.png" alt="About" width="100%">
+<img src="branding/headers/about.gif" alt="About" width="100%">
 
 **Improved Slimes** turns the slime from a bouncy pushover into a real swamp threat. Slimes get **more health**, **shrug off swords and knockback** and **hit harder**, but they have a soft spot: **fire and magic hurt them more than ever.** Bring a flint and steel, a fire aspect sword or a few splash potions, and the swamp is yours again.
 
 And every now and then, a slime spawns as **Bob**: a big, rare slime that is tougher than all the others.
 
 <a name="features"></a>
-<img src="branding/headers/features.png" alt="Features" width="100%">
+<img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **💚 More health:** small slimes get twice their normal health, large slimes one and a half times.
 - **🛡️ Tough jelly:** swords, axes, mob attacks, arrows, explosions and falling blocks only do two thirds of their damage.
@@ -44,9 +44,9 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 - **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 
 <a name="how-it-works"></a>
-<img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
+<img src="branding/headers/how-it-works.gif" alt="How it works" width="100%">
 
-<img src="branding/stats.png" alt="Default changes: health ×2 for small and ×1.5 for large slimes, most damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
+<img src="branding/stats.gif" alt="Default changes: health ×2 for small and ×1.5 for large slimes, most damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
 
 When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod boosts three of its attributes: **max health**, **attack damage** and **knockback resistance**. Because the boosts are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config or the datapacks are reloaded.
 
@@ -61,7 +61,7 @@ Whenever a slime takes damage, the mod checks the damage type:
 > A sword with **Fire Aspect** sets slimes on fire, so the burning ticks hit their weakness. **Flame** bows and splash potions of **Harming** or **Poison** work great too. Magma cubes can't burn, so bring **Harming** for them.
 
 <a name="meet-bob"></a>
-<img src="branding/headers/rare-slime.png" alt="Meet Bob" width="100%">
+<img src="branding/headers/rare-slime.gif" alt="Meet Bob" width="100%">
 
 Every slime that spawns naturally has a **0.5% chance** to become a rare slime. Rare slimes are **size 6**, bigger than any slime the game spawns on its own, get **×1.25 health** on top of that bigger size, and they're all called **Bob**.
 
@@ -72,7 +72,7 @@ Every slime that spawns naturally has a **0.5% chance** to become a rare slime. 
 - The name is translatable: resource packs can rename him through the `improved_slimes.rare_slime.name` key.
 
 <a name="installation"></a>
-<img src="branding/headers/installation.png" alt="Installation" width="100%">
+<img src="branding/headers/installation.gif" alt="Installation" width="100%">
 
 Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/improved-slimes) and put it in your `mods` folder together with its dependencies:
 
@@ -89,7 +89,7 @@ Minecraft 26.1 and up runs on Java 25. The Minecraft launcher brings its own; fo
 For multiplayer, install it on the server and on every client.
 
 <a name="configuration"></a>
-<img src="branding/headers/configuration.png" alt="Configuration" width="100%">
+<img src="branding/headers/configuration.gif" alt="Configuration" width="100%">
 
 The config file is created the first time you start the game, at `config/improved_slimes-common.toml` (on NeoForge for Minecraft 26.3 and up, `config/improved_slimes-local.toml`). Changes reach slimes that are loaded as soon as the config is reloaded: when you save the config screen, and on Forge and NeoForge also when you save the file. Other slimes pick them up when their chunk loads. A Fabric server reads the file only when it starts, so restart it after editing. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
 
@@ -200,7 +200,7 @@ To add a slime from another mod, use `data/improved_slimes/tags/entity_type/affe
 Only cube mobs (the slime, the magma cube, the sulfur cube and mobs built on them) can be changed; other mobs in the tag are ignored. Magma cubes use the `magmaCubes` numbers and their own weakness tag, and every other mob in the tag uses the slime ones. Damage tags work as soon as they're loaded. A change to the affected tag reaches loaded slimes when you run `/reload`, and other slimes when their chunk loads.
 
 <a name="compatibility"></a>
-<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+<img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
 - **Modded slimes:** slimes from other mods aren't changed unless they're in the `improved_slimes:affected` tag. A datapack can add them, and they get the slime's changes.
 - **Other mods that change slime stats:** the boosts are multipliers on a slime's base stats, so they stack with modifiers from other mods instead of overwriting them.
@@ -209,7 +209,7 @@ Only cube mobs (the slime, the magma cube, the sulfur cube and mobs built on the
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/ImprovedSlimes/issues).
 
 <a name="faq"></a>
-<img src="branding/headers/faq.png" alt="FAQ" width="100%">
+<img src="branding/headers/faq.gif" alt="FAQ" width="100%">
 
 **Does it work on slimes that already exist?**
 Yes. Slimes pick up the changes the next time their chunk loads.
@@ -230,7 +230,7 @@ Not by default. A datapack can add `minecraft:sulfur_cube` to the `improved_slim
 Improved Slimes is built on Balm. Balm's Forge builds for 26.1 crash on start (26.1.1 and 26.1.2 are fine), and Balm has no Forge build for 26.2 at all. Use NeoForge or Fabric there.
 
 <a name="building-from-source"></a>
-<img src="branding/headers/building.png" alt="Building from source" width="100%">
+<img src="branding/headers/building.gif" alt="Building from source" width="100%">
 
 Gradle needs Java 25 to run on the 26.x branches (Fabric Loom requires it) and Java 21 on the 1.21.1 and 1.20.1 branches. The mod itself is compiled for the `java_version` in [`gradle.properties`](gradle.properties) (25 for Minecraft 26.x, 21 for 1.21.1, 17 for 1.20.1), and Gradle downloads that JDK by itself if you don't have it.
 
@@ -257,10 +257,10 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 | [`branding/`](branding) | Logo, banner, headers, badges and infographic, rendered from code |
 
 <a name="support"></a>
-<img src="branding/headers/support.png" alt="Support" width="100%">
+<img src="branding/headers/support.gif" alt="Support" width="100%">
 
 Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/ImprovedSlimes/issues). Please include your Minecraft version, mod loader and a log if something crashed.
 
 Improved Slimes is © 2023-2026 ISenseHostility and released under the [MIT License](LICENSE).
 
-<img src="branding/footer.png" alt="Stay bouncy!" width="100%">
+<img src="branding/footer.gif" alt="Stay bouncy!" width="100%">

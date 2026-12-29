@@ -129,6 +129,12 @@
     return '#' + [0, 2, 4].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(1 + i, 3 + i), 16) * f))).toString(16).padStart(2, '0')).join('');
   }
 
+  /** Mixes two hex colours: 0 gives `a`, 1 gives `b`. */
+  function mix(a, b, t) {
+    return '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t)
+      .toString(16).padStart(2, '0')).join('');
+  }
+
   // ------------------------------------------------------------- dithering
   const BAYER4 = [
     [0, 8, 2, 10],
@@ -277,6 +283,8 @@
    * `w` and `h` are the body size without the outline, so a slime can be
    * squashed (wide and low) or stretched mid-bounce.
    * opts.mood: 'happy' (default), 'grumpy', 'scared' or 'sleepy'.
+   * opts.big: whether the core has an edge; if not given, slimes from 12 pixels on have one.
+   * opts.sweat: how far the drop of sweat of a scared one has run down.
    */
   S.slime = (w = 12, h = w, opts = {}) => {
     const r = Math.min(w, h) >= 14 ? 3 : Math.min(w, h) >= 8 ? 2 : 1;
@@ -295,7 +303,7 @@
     };
 
     // Inner core: a darker cube floating inside the translucent shell.
-    const big = Math.min(w, h) >= 12;
+    const big = opts.big ?? Math.min(w, h) >= 12;
     const cw = Math.max(3, Math.round(w * (big ? 0.62 : 0.64))), ch = Math.max(2, Math.round(h * (big ? 0.5 : 0.6)));
     const cx0 = Math.floor((w - cw) / 2), cy0 = Math.max(1, Math.round(h * 0.3));
     const inCore = (x, y) => x >= cx0 && x < cx0 + cw && y >= cy0 && y < cy0 + ch;
@@ -367,7 +375,8 @@
     }
     if (mood === 'scared' && w >= 8) {
       // A drop of sweat on the forehead.
-      set(w - 3, 1, '#dff6ff'); set(w - 3, 2, '#9fd3ef');
+      const run = opts.sweat || 0;
+      set(w - 3, 1 + run, '#dff6ff'); set(w - 3, 2 + run, '#9fd3ef');
     }
     return body;
   };
@@ -406,16 +415,13 @@
     'pp..........',
   ], { l: C.steelLight, s: C.steel, d: C.steelDark, g: C.gold, w: C.wood, p: C.goldDark }));
 
-  S.flame = () => outlined(sprite([
-    '...a...',
-    '..aba..',
-    '.abba..',
-    '.abcba.',
-    'abcdcba',
-    'abcdcba',
-    '.bcdcb.',
-    '..bbb..',
-  ], { a: C.flame, b: C.flameHot, c: C.flameCore, d: '#ffffff' }));
+  const FLAMES = [
+    ['...a...', '..aba..', '.abba..', '.abcba.', 'abcdcba', 'abcdcba', '.bcdcb.', '..bbb..'],
+    ['....a..', '...ab..', '..abba.', '.abcba.', 'abcdcba', 'abcccba', '.bcdcb.', '..bbb..'],
+    ['.......', '...a...', '..aba..', '.abcba.', 'abcdcba', 'abcdcba', '.bcdcb.', '..bbb..'],
+  ];
+  /** A flame that flickers. */
+  S.flame = () => outlined(sprite(FLAMES[[0, 1, 2, 0, 1, 0, 2, 1][Math.floor(clock.at / 3) % 8]], { a: C.flame, b: C.flameHot, c: C.flameCore, d: '#ffffff' }));
 
   S.potion = () => outlined(sprite([
     '..www..',
@@ -535,12 +541,12 @@
     '..##...',
   ], { fill: C.gold, light: C.goldLight, dark: C.goldDark, outline: C.ink });
 
-  S.gear = (d = 13) => {
+  S.gear = (d = 13, turned = 0) => {
     const c = d / 2;
     const inside = (x, y) => {
       const dx = x + 0.5 - c, dy = y + 0.5 - c;
       const r = Math.hypot(dx, dy);
-      const a = Math.atan2(dy, dx) + Math.PI / 8;
+      const a = Math.atan2(dy, dx) + Math.PI / 8 - turned;
       const tooth = ((a / (Math.PI / 4)) % 1 + 1) % 1 < 0.5;
       if (r < d * 0.16) return false;
       return r <= d * 0.36 || (r <= d * 0.5 && tooth);
@@ -567,7 +573,8 @@
     '############....',
   ], { fill: C.slime, light: C.slimeLight, dark: C.slimeDark, outline: C.ink });
 
-  S.speech = () => {
+  /** A speech bubble. `typed` is how many of its three dots are there. */
+  S.speech = (typed = 3) => {
     const inside = (x, y) => {
       const X = x + 0.5, Y = y + 0.5;
       const inRect = (X >= 1 && X <= 14 && Y >= 0 && Y <= 9) && !(
@@ -575,7 +582,7 @@
       const tail = Y > 9 && Y <= 12 && X >= 3 && X <= 3 + (12 - Y) * 1.4 + 0.5;
       return inRect || tail;
     };
-    const dots = [[4, 4], [5, 4], [7, 4], [8, 4], [10, 4], [11, 4], [4, 5], [5, 5], [7, 5], [8, 5], [10, 5], [11, 5]];
+    const dots = [[4, 4], [5, 4], [4, 5], [5, 5], [7, 4], [8, 4], [7, 5], [8, 5], [10, 4], [11, 4], [10, 5], [11, 5]].slice(0, typed * 4);
     return bevel(15, 12, inside, {
       fill: C.mist, light: '#ffffff', dark: C.mistDim, outline: C.ink,
       paint: (x, y) => (dots.some(([a, b]) => a === x && b === y) ? C.n3 : null),
@@ -622,12 +629,13 @@
     return outlined({ w, h: 3, data }, C.ink);
   };
 
-  S.cattail = (h = 9) => {
+  /** A reed. Its top leans `lean` pixels to the right; the sprite has a pixel of room on both sides. */
+  S.cattail = (h = 9, lean = 0) => {
     const data = Array.from({ length: h }, () => Array(3).fill(null));
     data[0][1] = C.mudDark;
     for (let y = 1; y < 4; y++) { data[y][0] = C.woodDeep; data[y][1] = C.woodDark; data[y][2] = C.woodDeep; }
     for (let y = 4; y < h; y++) data[y][1] = y % 3 === 0 ? C.lilyDark : C.lily;
-    return { w: 3, h, data };
+    return { w: 5, h, data: data.map((row, y) => (y > h * 0.6 || !lean ? [null, ...row, null] : lean > 0 ? [null, null, ...row] : [...row, null, null])) };
   };
 
   S.mushroom = () => outlined(sprite([
@@ -638,18 +646,107 @@
     '..ss..',
   ], { r: C.red, w: '#ffe9e9', s: '#e8dcc2' }));
 
-  /** Rising bubbles and fireflies scattered over a region, avoiding `avoid(x, y)`. */
+  // ------------------------------------------------------------- movement
+  /** Where the loop is: frame `at` of `frames`. `show` sets it and everything that moves reads it. A PNG is frame 0. */
+  const clock = { at: 0, frames: 24 };
+
+  /** A sine wave from -1 to 1 that fits `times` whole periods into 24 frames. It is 0 on the first frame. */
+  function sway(times = 1) {
+    return Math.sin(2 * Math.PI * clock.at * times / 24);
+  }
+
+  /** How far (0..1) something is on its way that starts over `times` times per loop. It is `phase` on the first frame. */
+  function loop(times = 1, phase = 0) {
+    return ((clock.at * times / clock.frames + phase) % 1 + 1) % 1;
+  }
+
+  /** A slow wander of about `far` pixels that goes round once per loop. It starts at 0, wherever on the round `phase` is. */
+  function wander(phase, far = 1.5) {
+    return Math.round(far * (Math.sin(2 * Math.PI * (loop() + phase)) - Math.sin(2 * Math.PI * phase)));
+  }
+
+  /**
+   * How a slime hops while `t` goes from 0 to 1: it crouches, jumps `high` pixels and squashes when it lands.
+   * Gives how much wider and lower it is, and how far it is up.
+   */
+  function bounce(t, high = 3) {
+    if (t <= 0 || t >= 1) return [0, 0, 0];
+    if (t < 0.15) return [2, 1, 0];
+    const s = (t - 0.15) / 0.55;
+    if (s < 1) return [0, s < 0.35 && high > 3 ? -1 : 0, Math.round(high * 4 * s * (1 - s))];
+    return t < 0.86 ? [2, high > 3 ? 2 : 1, 0] : [0, 0, 0];
+  }
+
+  /** Draws a slime that hops. At rest its sprite is at (x, y). */
+  function hopper(ctx, x, y, w, h, t, high, opts) {
+    const [wide, lower, up] = bounce(t, high), low = Math.min(lower, Math.round(h / 5));
+    draw(ctx, S.slime(w + wide, h - low, opts), x - wide / 2, y + low - up);
+  }
+
+  /** A shine that sweeps over a sprite from the top left while `t` goes from 0 to 1. */
+  function glint(spr, t = loop(), color = '#ffffff', keep = C.ink) {
+    const at = Math.round(t * (spr.w + spr.h + 3)) - 3;
+    return { w: spr.w, h: spr.h, data: spr.data.map((row, y) => row.map((c, x) => (
+      c && c !== keep && t > 0 && t < 1 && x + y >= at && x + y < at + 3 ? mix(c, color, x + y === at + 1 ? 0.7 : 0.35) : c))) };
+  }
+
+  /** Draws a sparkle that goes out, up to its core, around the moment `when` (0..1) of the loop. */
+  function twinkle(ctx, spr, x, y, when = 0.5) {
+    const off = Math.abs(loop() - when), reach = off > 0.2 ? 2 : off > 0.1 ? 1 : 0;
+    star(ctx, spr, x, y, reach);
+  }
+
+  /** Draws the middle of a sparkle, up to `reach` pixels from its core. */
+  function star(ctx, spr, x, y, reach = 2) {
+    const m = (spr.w - 1) / 2;
+    for (let j = 0; j < spr.h; j++) for (let i = 0; i < spr.w; i++) {
+      if (Math.hypot(i - m, j - m) <= reach) px(ctx, x + i, y + j, spr.data[j][i]);
+    }
+  }
+
+  /** A bubble that rises from `from` to `to`, pops, and starts over. It is at `y` on the first frame. */
+  function rising(ctx, r, x, y, from, to) {
+    const t = loop(1, (from - y) / (from - to)), top = Math.round(from - (from - to) * t), d = r * 2;
+    if (t < 0.94) draw(ctx, S.bubble(r), x, top);
+    else [[0, 0], [d, 0], [0, d], [d, d]].forEach(([i, j]) => px(ctx, x + i, top + j, C.slimeLight));
+  }
+
+  /** Paints the art `scale` times as big into `into`, and lets the renderer ask for every other frame of the loop. */
+  function show(w, h, scale, paint, frames = 1, into = document.getElementById('art')) {
+    const big = canvas(w * scale, h * scale), out = big.getContext('2d');
+    out.imageSmoothingEnabled = false;
+    into.prepend(big);
+    global.FRAMES = frames;
+    global.renderFrame = (at) => {
+      clock.at = at;
+      clock.frames = frames;
+      const art = canvas(w, h);
+      paint(art.getContext('2d', { willReadFrequently: true }));
+      out.clearRect(0, 0, big.width, big.height);
+      out.drawImage(art, 0, 0, big.width, big.height);
+    };
+    global.renderFrame(0);
+    ready();
+  }
+
+  /**
+   * Rising bubbles and fireflies scattered over a region, avoiding `avoid(x, y)`. The fireflies wander
+   * around and go out for a moment, each one at its own time.
+   */
   function fireflies(ctx, x0, y0, w, h, count, seed, avoid) {
-    const rand = rng(seed);
+    const rand = rng(seed), own = rng(seed + 501);
     const colors = [C.n6, C.n7, C.haze, C.limeDark, C.lime];
     for (let i = 0; i < count; i++) {
       const x = x0 + Math.floor(rand() * w);
       const y = y0 + Math.floor(rand() * h);
-      const k = rand();
+      const k = rand(), when = 0.25 + 0.5 * own(), phase = own();
       if (avoid && avoid(x, y)) continue;
-      if (k > 0.95) draw(ctx, S.sparkle(k > 0.975 ? C.gold : C.lime), x - 2, y - 2);
-      else if (k > 0.88) draw(ctx, S.bubble(1), x - 1, y - 1);
-      else px(ctx, x, y, colors[Math.floor(k * k * colors.length)]);
+      if (k > 0.95) twinkle(ctx, S.sparkle(k > 0.975 ? C.gold : C.lime), x - 2, y - 2, when);
+      else if (k > 0.88) rising(ctx, 1, x - 1, y - 1, Math.min(y0 + h - 2, y + 5), Math.max(y0 - 2, y - 7));
+      else if (Math.abs(loop() - when) > 0.05) {
+        const X = Math.max(x0, Math.min(x0 + w - 1, x + wander(phase))), Y = Math.max(y0, Math.min(y0 + h - 1, y + wander(phase + 0.25)));
+        px(ctx, X, Y, colors[Math.floor(k * k * colors.length)]);
+      }
     }
   }
 
@@ -679,24 +776,12 @@
     }
   }
 
-  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
-  const ICON_FRAMES = 24;
-
-  /** A sparkle that shrinks to its core and grows back. It is full on the first frame. */
-  function twinkle(ctx, spr, x, y, f, times = 1) {
-    const reach = Math.round(1 + 1.4 * Math.cos(2 * Math.PI * f * times / ICON_FRAMES));
-    const m = (spr.w - 1) / 2;
-    for (let j = 0; j < spr.h; j++) for (let i = 0; i < spr.w; i++) {
-      if (Math.hypot(i - m, j - m) <= reach) px(ctx, x + i, y + j, spr.data[j][i]);
-    }
-  }
-
   /** Bob's hop in the icon: for each of his poses, the frame it starts at, his width and height, and how far he and his crown are up. */
   const HOP = [[0, 20, 17, 0, 0], [6, 22, 16, 0, 0], [8, 20, 18, 0, 0], [9, 20, 18, 1, 1], [10, 20, 17, 2, 2], [13, 20, 17, 1, 2], [14, 22, 16, 0, 1], [16, 20, 17, 0, 0]];
 
   /** The 32×32 mod icon: Bob, the rare slime, wearing his crown in the swamp. */
-  function icon(f = 0) {
-    const W = 32, H = 32;
+  function icon() {
+    const W = 32, H = 32, f = clock.at, frames = 24;
     const sub = canvas(W, H);
     const c = sub.getContext('2d');
 
@@ -708,14 +793,14 @@
     // Fireflies, wandering around where they started and going out now and then.
     [[4, 5, C.limeDark], [27, 4, C.lime], [3, 14, C.haze], [28, 13, C.limeDark], [25, 8, C.haze], [6, 9, C.n7]]
       .forEach(([x, y, col], i) => {
-        const turn = 2 * Math.PI * f / ICON_FRAMES, way = i % 2 ? 1 : -1;
-        if ((f + i * 4) % ICON_FRAMES > 20 && f) return;
+        const turn = 2 * Math.PI * f / frames, way = i % 2 ? 1 : -1;
+        if ((f + i * 4) % frames > 20 && f) return;
         px(c, Math.max(1, Math.min(30, x + way * Math.round(1.6 * Math.sin(turn)))), y + Math.round(1.6 * (Math.cos(turn) - 1)), col);
       });
-    twinkle(c, S.sparkle(C.gold), 24, 2, f);
+    star(c, S.sparkle(C.gold), 24, 2, Math.round(1 + 1.4 * Math.cos(2 * Math.PI * f / frames)));
 
     // Water and a lily pad at the bottom. The light runs over the water.
-    const flow = Math.floor(f * 5 / ICON_FRAMES);
+    const flow = Math.floor(f * 5 / frames);
     for (let x = 1; x < W - 1; x++) {
       px(c, x, 27, C.lilyDark);
       px(c, x, 28, C.waterLight);
@@ -744,6 +829,6 @@
 
   global.PX = {
     C, rng, canvas, px, rect, scaled, shade, dither, vGradient, glow, sprite, outlined, bevel, mask, draw, compose,
-    spriteCanvas, S, fireflies, frame, shadow, icon, ready, param,
+    spriteCanvas, S, fireflies, frame, shadow, clock, sway, loop, wander, hopper, glint, star, rising, show, icon, ready, param,
   };
 })(window);

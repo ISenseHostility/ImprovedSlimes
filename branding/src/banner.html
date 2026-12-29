@@ -36,10 +36,16 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, fireflies, shadow, rng, ready } = PX;
+  const { C, px, vGradient, glow, draw, compose, S, frame, fireflies, shadow, rng, clock, loop, wander, hopper, glint, star, rising, show } = PX;
   const W = 200, H = 64, SCALE = 8;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
+
+  // The sword hits Bob on the first frame and halfway through the loop. For every frame after a hit:
+  // how far it has bounced off, and Bob's width, height and how far his crown is up.
+  const BOUNCED = [0, 1, 3, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 6, 5, 3, 1];
+  const WOBBLE = [[0, 30, 25, 0], [1, 32, 23, 1], [3, 30, 25, 2], [4, 28, 26, 3], [7, 30, 25, 3], [8, 30, 25, 2], [9, 32, 24, 1], [11, 30, 25, 0]];
+
+  show(W, H, SCALE, (c) => {
+  const hit = clock.at % 24;
 
   // Dusk over the swamp: deep night overhead, a misty green glow low down.
   vGradient(c, 0, 0, W, 48, [C.n0, C.n1, C.n1, C.n2, C.n3, C.n4, C.n5]);
@@ -70,13 +76,13 @@
   fireflies(c, 2, 2, W - 4, 46, 140, 7, (x, y) =>
     (x >= bob.x - 2 && x <= bob.x + bob.w + 8 && y >= bob.y - 16) || (x > 64 && x < 197 && y > 3 && y < 53));
 
-  // The water: a still, dark pool with light streaks.
-  const waterTop = 51;
+  // The water: a dark pool with light streaks that drift past.
+  const waterTop = 51, flow = Math.floor(loop() * 23);
   for (let x = 1; x < W - 1; x++) {
     for (let y = waterTop; y < H - 1; y++) {
       if (!inner(x, y)) continue;
       let col = y === waterTop ? C.waterLight : y < waterTop + 3 ? C.water : C.waterDeep;
-      if (y > waterTop && (x * 3 + y * 11) % 23 === 0) col = C.waterLight;
+      if (y > waterTop && ((x + flow) * 3 + y * 11) % 23 === 0) col = C.waterLight;
       px(c, x, y, col);
     }
   }
@@ -106,43 +112,60 @@
   // Grass tufts on the bank.
   [[3, 2], [11, 1], [53, 2], [58, 1]].forEach(([x, h]) => { for (let j = 1; j <= h; j++) px(c, x, bank[x] - j, j === h ? C.lilyLight : C.lily); });
 
-  // Lily pads and reeds on the water.
-  draw(c, S.lilyPad(11), 74, waterTop + 3);
-  draw(c, S.lilyPad(8), 102, waterTop + 6);
-  draw(c, S.lilyPad(9), 140, waterTop + 4);
-  draw(c, S.lilyPad(7), 166, waterTop + 7);
-  draw(c, S.cattail(14), 191, waterTop - 12);
-  draw(c, S.cattail(11), 187, waterTop - 9);
-  draw(c, S.cattail(10), 61, waterTop - 8);
+  // Lily pads and reeds on the water. The pads bob up and down, the reeds sway.
+  const reed = (late) => Math.round(0.7 * Math.sin(2 * Math.PI * (loop() - late)));
+  draw(c, S.lilyPad(11), 74, waterTop + 3 + wander(0.1, 0.6));
+  draw(c, S.lilyPad(8), 102, waterTop + 6 + wander(0.6, 0.6));
+  draw(c, S.lilyPad(9), 140, waterTop + 4 + wander(0.35, 0.6));
+  draw(c, S.cattail(14, reed(0.1)), 190, waterTop - 12);
+  draw(c, S.cattail(11, reed(0.02)), 186, waterTop - 9);
+  draw(c, S.cattail(10, reed(0)), 60, waterTop - 8);
 
-  // A tiny slime riding a lily pad.
-  draw(c, S.slime(6, 5), 167, waterTop + 2);
+  // A tiny slime riding a lily pad. The pad dips when it lands.
+  const ride = (loop() - 0.55) / 0.2, dip = ride > 0.7 && ride < 1.4 ? 1 : 0;
+  draw(c, S.lilyPad(7), 166, waterTop + 7 + dip);
+  hopper(c, 167, waterTop + 2 + dip, 6, 5, ride, 2);
 
-  // A worried friend on the left, keeping well away from the campfire.
+  // A shy one looks out of the water for a while.
+  const shy = Math.round(Math.min(7, 40 * Math.min(loop() - 0.2, 0.75 - loop())));
+  if (shy > 0) {
+    draw(c, compose(11, shy, [[S.slime(9, 8, { mood: loop() > 0.44 && loop() < 0.5 ? 'sleepy' : 'happy' }), 0, 0]]), 121, waterTop + 9 - shy);
+    for (let x = 119; x < 134; x++) if (x % 5 || shy > 6) px(c, x, waterTop + 9, C.waterLight);
+  }
+
+  // A worried friend on the left, keeping well away from the campfire. Every clang makes him jump.
   shadow(c, 9, bank[9] - 1, 12, C.lily);
-  draw(c, S.slime(11, 10, { mood: 'scared' }), 3, bank[3] - 12);
+  hopper(c, 3, bank[3] - 12, 11, 10, (hit - 2) / 11, 3, { mood: 'scared', sweat: Math.floor(Math.max(0, hit - 14) * 0.7) % 6 });
   // Campfire: two crossed logs under the flame.
   draw(c, S.flame(), 51, bank[51] - 11);
   draw(c, PX.mask(['######...', '..#######', '.....####'].map((r) => r.padEnd(9, '.')), { fill: C.wood, light: C.woodLight, dark: C.woodDark, outline: C.ink }), 49, bank[49] - 5);
+  // Embers fly up from it.
+  [[53, 0.08], [56, 0.3], [54, 0.55], [55, 0.75]].forEach(([x, from], k) => {
+    const t = (loop() - from) / 0.2;
+    if (t > 0 && t < 1) px(c, x + Math.round(1.4 * Math.sin(5 * t + k)), Math.round(38 - 9 * t), t < 0.5 ? C.flameHot : C.flame);
+  });
+
+  // Bubbles rising from Bob.
+  rising(c, 1, bob.x - 1, 16, 23, 5);
+  rising(c, 2, bob.x + 3, 9, 24, 2);
 
   // Bob, the rare crowned slime, with a sword bouncing harmlessly off him.
+  const [, w, h, crown] = WOBBLE.filter(([from]) => from <= hit).pop();
   shadow(c, bob.x + 16, bank[bob.x] - 1, bob.w + 2, C.lily);
-  draw(c, S.slime(bob.w, bob.h), bob.x, bank[bob.x] - bob.h - 2);
-  draw(c, S.crown(true), bob.x + 9, bank[bob.x] - bob.h - 2 - 7);
-  // The sword points down-left, its tip just touching Bob's shoulder: clang!
+  draw(c, S.slime(w, h, { mood: clock.at > 40 && clock.at < 44 ? 'sleepy' : 'happy' }), bob.x + (bob.w - w) / 2, bank[bob.x] - h - 2);
+  draw(c, glint(S.crown(true), (loop() - 0.28) / 0.17), bob.x + 9, bank[bob.x] - bob.h - 2 - 7 - crown);
+  // The sword points down-left, its tip just touching Bob's shoulder: clang! Sparks fly, and it bounces off.
   const sword = S.sword();
   const bobTop = bank[bob.x] - bob.h - 2;
-  draw(c, sword, bob.x + bob.w - 2, bobTop - sword.h + 4, { flipY: true, flip: true });
-  draw(c, S.sparkle('#ffffff', C.goldLight), bob.x + bob.w - 3, bobTop - 2);
-  draw(c, S.sparkle(C.gold), bob.x + bob.w + 3, bobTop + 3);
-  [[1, -4], [4, -1], [-2, -5]].forEach(([dx, dy]) => px(c, bob.x + bob.w - 1 + dx, bobTop + 1 + dy, C.goldLight));
-  // Bubbles rising from Bob.
-  draw(c, S.bubble(1), bob.x - 1, 16);
-  draw(c, S.bubble(2), bob.x + 3, 9);
+  draw(c, sword, bob.x + bob.w - 2 + BOUNCED[hit], bobTop - sword.h + 4 - BOUNCED[hit], { flipY: true, flip: true });
+  star(c, S.sparkle('#ffffff', C.goldLight), bob.x + bob.w - 3, bobTop - 2, 2 - Math.ceil(hit / 2));
+  star(c, S.sparkle(C.gold), bob.x + bob.w + 3, bobTop + 3, 2 - Math.floor(hit / 3));
+  const flown = hit * 1.3;
+  if (hit < 6) [[1, -4, 0.3, -1], [4, -1, 1, 0.2], [-2, -5, -0.7, -0.8]].forEach(([dx, dy, right, down]) => (
+    px(c, bob.x + bob.w - 1 + dx + Math.round(right * flown), bobTop + 1 + dy + Math.round(down * flown + 0.12 * flown ** 2), hit < 3 ? C.goldLight : C.gold)));
 
   frame(c, W, H, 4, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+  }, 48);
 </script>
 </body>
 </html>
