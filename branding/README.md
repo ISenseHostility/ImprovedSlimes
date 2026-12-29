@@ -12,6 +12,7 @@ changes (for example when the default config values change).
 | File | Size | Used for |
 | --- | --- | --- |
 | [`icon.png`](icon.png) | 512 × 512 | Project avatar on CurseForge |
+| [`icon.gif`](icon.gif) | 512 × 512 | The same icon, animated. Its first frame is `icon.png` |
 | [`logo.png`](logo.png) | 1180 × 300 | Icon and wordmark, transparent background |
 | [`banner.png`](banner.png) | 1600 × 512 | Hero banner at the top of the README and the CurseForge page |
 | [`stats.png`](stats.png) | 1600 × 432 | "How it works" infographic with the default values |

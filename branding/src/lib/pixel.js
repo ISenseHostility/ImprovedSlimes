@@ -679,8 +679,23 @@
     }
   }
 
+  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
+  const ICON_FRAMES = 24;
+
+  /** A sparkle that shrinks to its core and grows back. It is full on the first frame. */
+  function twinkle(ctx, spr, x, y, f, times = 1) {
+    const reach = Math.round(1 + 1.4 * Math.cos(2 * Math.PI * f * times / ICON_FRAMES));
+    const m = (spr.w - 1) / 2;
+    for (let j = 0; j < spr.h; j++) for (let i = 0; i < spr.w; i++) {
+      if (Math.hypot(i - m, j - m) <= reach) px(ctx, x + i, y + j, spr.data[j][i]);
+    }
+  }
+
+  /** Bob's hop in the icon: for each of his poses, the frame it starts at, his width and height, and how far he and his crown are up. */
+  const HOP = [[0, 20, 17, 0, 0], [6, 22, 16, 0, 0], [8, 20, 18, 0, 0], [9, 20, 18, 1, 1], [10, 20, 17, 2, 2], [13, 20, 17, 1, 2], [14, 22, 16, 0, 1], [16, 20, 17, 0, 0]];
+
   /** The 32×32 mod icon: Bob, the rare slime, wearing his crown in the swamp. */
-  function icon() {
+  function icon(f = 0) {
     const W = 32, H = 32;
     const sub = canvas(W, H);
     const c = sub.getContext('2d');
@@ -690,22 +705,28 @@
     const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
     glow(c, 16, 17, 15, [C.n5, C.n6, C.n7], inner);
 
-    // Fireflies.
+    // Fireflies, wandering around where they started and going out now and then.
     [[4, 5, C.limeDark], [27, 4, C.lime], [3, 14, C.haze], [28, 13, C.limeDark], [25, 8, C.haze], [6, 9, C.n7]]
-      .forEach(([x, y, col]) => px(c, x, y, col));
-    draw(c, S.sparkle(C.gold), 24, 2);
+      .forEach(([x, y, col], i) => {
+        const turn = 2 * Math.PI * f / ICON_FRAMES, way = i % 2 ? 1 : -1;
+        if ((f + i * 4) % ICON_FRAMES > 20 && f) return;
+        px(c, Math.max(1, Math.min(30, x + way * Math.round(1.6 * Math.sin(turn)))), y + Math.round(1.6 * (Math.cos(turn) - 1)), col);
+      });
+    twinkle(c, S.sparkle(C.gold), 24, 2, f);
 
-    // Water and a lily pad at the bottom.
+    // Water and a lily pad at the bottom. The light runs over the water.
+    const flow = Math.floor(f * 5 / ICON_FRAMES);
     for (let x = 1; x < W - 1; x++) {
       px(c, x, 27, C.lilyDark);
       px(c, x, 28, C.waterLight);
-      for (let y = 29; y < H - 1; y++) px(c, x, y, (x + y) % 5 === 0 ? C.waterLight : C.water);
+      for (let y = 29; y < H - 1; y++) px(c, x, y, (x + y + flow) % 5 === 0 ? C.waterLight : C.water);
     }
 
     // Bob.
-    shadow(c, 16, 27, 20, C.lilyDark);
-    draw(c, S.slime(20, 17), 6, 10);
-    draw(c, S.crown(true), 9, 3);
+    const [, w, h, up, crown] = HOP.filter(([from]) => from <= f).pop();
+    shadow(c, 16, 27, 20 - up * 2, C.lilyDark);
+    draw(c, S.slime(w, h, { mood: f > 18 && f < 22 ? 'sleepy' : 'happy' }), 16 - w / 2, 27 - h - up);
+    draw(c, S.crown(true), 9, 20 - h - crown);
 
     frame(c, W, H, 3, C.ink, null);
     return sub;
