@@ -65,7 +65,7 @@ Whenever a slime takes damage, the mod checks the damage type:
 
 Every slime that spawns naturally has a **0.5% chance** to become a rare slime. Rare slimes are **size 6**, bigger than any slime the game spawns on its own, get **×1.25 health** on top of that bigger size, and they're all called **Bob**.
 
-- Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or `/summon` keep the size they were given.
+- Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or `/summon` keep the size they were given, and so do slimes that were there before you installed the mod or turned it on.
 - Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. A slime that can't grow at all stays an ordinary slime.
 - When Bob dies, he splits like any slime. His little ones inherit the name, but they're ordinary slimes.
 - Want a reward for beating him? Set `rareSlime.extraDrops`, and he drops that many slimeballs. A rare magma cube drops magma cream. It's off by default.

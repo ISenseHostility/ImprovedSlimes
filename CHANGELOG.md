@@ -1,5 +1,11 @@
 # Changelog
 
+## 20.1.0.6
+
+### Fixed
+
+- Slimes that were already in your world could still turn into Bob. On Forge that could happen the first time they loaded with the mod, and on both loaders when a datapack added loaded slimes to the `improved_slimes:affected` tag. Now only a slime that has just spawned can become Bob. Older slimes still get the normal boosts.
+
 ## 20.1.0.5
 
 ### Fixed
