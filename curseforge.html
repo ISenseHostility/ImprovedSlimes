@@ -21,7 +21,7 @@
 <ul>
 <li><strong>💚 More health:</strong> small slimes get twice their normal health, large slimes one and a half times.</li>
 <li><strong>🛡️ Tough jelly:</strong> swords, axes, mob attacks, arrows, explosions and falling blocks only do two thirds of their damage.</li>
-<li><strong>🪨 Hard to push around:</strong> knockback is cut in half, so you can't just juggle a slime away.</li>
+<li><strong>🪨 Hard to push around:</strong> knockback is cut in half, so you can't just juggle a slime away. On 1.21.1 and up, that includes explosions and wind charges.</li>
 <li><strong>⚔️ Stronger hits:</strong> slimes deal 35% more damage.</li>
 <li><strong>🔥 Weak to fire and magic:</strong> fire, lava, fireballs, harming and poison do 30% <em>more</em> damage, and skip the damage reduction entirely.</li>
 <li><strong>👑 A rare slime:</strong> a 0.5% chance for a naturally spawned slime to become Bob, a size 6 giant.</li>
@@ -54,7 +54,7 @@
 <p>Every slime that spawns naturally has a <strong>0.5% chance</strong> to become a rare slime. Rare slimes are <strong>size 6</strong>, bigger than any slime the game spawns on its own, get <strong>×1.25 health</strong> on top of that bigger size, and they're all called <strong>Bob</strong>.</p>
 
 <ul>
-<li>Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or <code>/summon</code> keep the size they were given.</li>
+<li>Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or <code>/summon</code> keep the size they were given, and so do slimes that were there before you installed the mod or turned it on.</li>
 <li>Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. A slime that can't grow at all stays an ordinary slime.</li>
 <li>When Bob dies, he splits like any slime. His little ones inherit the name, but they're ordinary slimes.</li>
 <li>Want a reward for beating him? Set <code>rareSlime.extraDrops</code>, and he drops that many slimeballs. A rare magma cube drops magma cream. It's off by default.</li>
@@ -84,13 +84,13 @@
 <tr><td><code>health.largeSlimes</code></td><td>1.5</td><td>Health multiplier for slimes of size 3 and up.</td></tr>
 <tr><td><code>health.rareSlimes</code></td><td>1.25</td><td>Health multiplier for rare slimes, on top of their bigger size.</td></tr>
 <tr><td><code>resistance.damage</code></td><td>1.5</td><td>Damage in the resistance tag is divided by this. <code>1</code> turns it off.</td></tr>
-<tr><td><code>resistance.knockback</code></td><td>2.0</td><td>Knockback is divided by this. <code>1</code> turns it off.</td></tr>
+<tr><td><code>resistance.knockback</code></td><td>2.0</td><td>Knockback is divided by this, on 1.21.1 and up also from explosions. <code>1</code> turns it off.</td></tr>
 <tr><td><code>boost.strength</code></td><td>1.35</td><td>Attack damage multiplier. <code>1</code> turns it off.</td></tr>
 <tr><td><code>boost.weakness</code></td><td>1.3</td><td>Multiplier for damage in the slime weakness tag. <code>1</code> makes it normal damage.</td></tr>
 <tr><td><code>magmaCubes.smallHealth</code></td><td>2.0</td><td>Health multiplier for magma cubes of size 1 and 2.</td></tr>
 <tr><td><code>magmaCubes.largeHealth</code></td><td>1.5</td><td>Health multiplier for magma cubes of size 3 and up. Rare magma cubes use <code>health.rareSlimes</code>.</td></tr>
 <tr><td><code>magmaCubes.damageResistance</code></td><td>1.5</td><td>Damage in the resistance tag is divided by this. <code>1</code> turns it off.</td></tr>
-<tr><td><code>magmaCubes.knockbackResistance</code></td><td>2.0</td><td>Knockback is divided by this. <code>1</code> turns it off.</td></tr>
+<tr><td><code>magmaCubes.knockbackResistance</code></td><td>2.0</td><td>Knockback is divided by this, on 1.21.1 and up also from explosions. <code>1</code> turns it off.</td></tr>
 <tr><td><code>magmaCubes.strength</code></td><td>1.35</td><td>Attack damage multiplier. <code>1</code> turns it off. A magma cube's hit always does at least 2 damage before armor.</td></tr>
 <tr><td><code>magmaCubes.weakness</code></td><td>1.3</td><td>Multiplier for damage in the magma cube weakness tag. <code>1</code> makes it normal damage.</td></tr>
 <tr><td><code>rareSlime.chance</code></td><td>0.5</td><td>Percent chance (0 to 100) for a naturally spawned slime to be a rare slime. <code>0</code> turns them off.</td></tr>

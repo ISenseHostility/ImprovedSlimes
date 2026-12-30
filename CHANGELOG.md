@@ -1,5 +1,12 @@
 # Changelog
 
+## 26.4.1.6
+
+### Fixed
+
+- Explosions still pushed slimes and magma cubes away at full strength, because the game gives explosions a knockback resistance of their own. Their knockback is now cut in half like any other, from TNT and creepers to wind charges. It follows the same settings: `resistance.knockback`, and `magmaCubes.knockbackResistance` for magma cubes.
+- Slimes that were already in your world could still turn into Bob. On Forge and NeoForge that could happen the first time they loaded with the mod, and on every loader when you turned the mod on with slimes around. Now only a slime that has just spawned can become Bob. Older slimes still get the normal boosts.
+
 ## 26.4.1.5
 
 ### Fixed

@@ -33,7 +33,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 
 - **💚 More health:** small slimes get twice their normal health, large slimes one and a half times.
 - **🛡️ Tough jelly:** swords, axes, mob attacks, arrows, explosions and falling blocks only do two thirds of their damage.
-- **🪨 Hard to push around:** knockback is cut in half, so you can't just juggle a slime away.
+- **🪨 Hard to push around:** knockback is cut in half, also from explosions and wind charges, so you can't just juggle a slime away.
 - **⚔️ Stronger hits:** slimes deal 35% more damage.
 - **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely.
 - **👑 A rare slime:** a 0.5% chance for a naturally spawned slime to become Bob, a size 6 giant.
@@ -48,7 +48,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 
 <img src="branding/stats.gif" alt="Default changes: health ×2 for small and ×1.5 for large slimes, most damage taken ÷1.5, knockback ÷2, attack damage ×1.35, fire and magic damage ×1.3, a 0.5% chance of a rare slime" width="100%">
 
-When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod boosts three of its attributes: **max health**, **attack damage** and **knockback resistance**. Because the boosts are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config or the datapacks are reloaded.
+When a slime or magma cube (any mob in the `improved_slimes:affected` entity type tag) is added to the world, the mod boosts four of its attributes: **max health**, **attack damage**, **knockback resistance** and **explosion knockback resistance**. Because the boosts are modifiers on top of the slime's normal stats, they follow the slime's size, work with other mods' modifiers, and are simply replaced the next time the slime loads or the config or the datapacks are reloaded.
 
 Whenever a slime takes damage, the mod checks the damage type:
 
@@ -65,7 +65,7 @@ Whenever a slime takes damage, the mod checks the damage type:
 
 Every slime that spawns naturally has a **0.5% chance** to become a rare slime. Rare slimes are **size 6**, bigger than any slime the game spawns on its own, get **×1.25 health** on top of that bigger size, and they're all called **Bob**.
 
-- Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or `/summon` keep the size they were given.
+- Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or `/summon` keep the size they were given, and so do slimes that were there before you installed the mod or turned it on.
 - Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. A slime that can't grow at all stays an ordinary slime.
 - When Bob dies, he splits like any slime. His little ones inherit the name, but they're ordinary slimes.
 - Want a reward for beating him? Set `rareSlime.extraDrops`, and he drops that many slimeballs. A rare magma cube drops magma cream. It's off by default.
@@ -120,7 +120,7 @@ smallSlimes = 2.0
 [magmaCubes]
 # Damage in the improved_slimes:slime_resistances damage type tag is divided by this. Other damage is normal.
 damageResistance = 1.5
-# Knockback is divided by this. 1 turns knockback resistance off.
+# Knockback, also from explosions, is divided by this. 1 turns knockback resistance off.
 knockbackResistance = 2.0
 # Health multiplier for large magma cubes (size 3 and up).
 largeHealth = 1.5
@@ -144,7 +144,7 @@ size = 6
 [resistance]
 # Damage in the improved_slimes:slime_resistances damage type tag (attacks, projectiles, explosions and falling blocks by default) is divided by this. Other damage is normal.
 damage = 1.5
-# Knockback is divided by this. 1 turns knockback resistance off.
+# Knockback, also from explosions, is divided by this. 1 turns knockback resistance off.
 knockback = 2.0
 ```
 
@@ -156,13 +156,13 @@ knockback = 2.0
 | `health.largeSlimes` | `1.5` | Health multiplier for slimes of size 3 and up. |
 | `health.rareSlimes` | `1.25` | Health multiplier for rare slimes, on top of their bigger size. |
 | `resistance.damage` | `1.5` | Damage in the resistance tag is divided by this. `1` turns it off. |
-| `resistance.knockback` | `2.0` | Knockback is divided by this. `1` turns it off. |
+| `resistance.knockback` | `2.0` | Knockback, also from explosions, is divided by this. `1` turns it off. |
 | `boost.strength` | `1.35` | Attack damage multiplier. `1` turns it off. |
 | `boost.weakness` | `1.3` | Multiplier for damage in the slime weakness tag. `1` makes it normal damage. |
 | `magmaCubes.smallHealth` | `2.0` | Health multiplier for magma cubes of size 1 and 2. |
 | `magmaCubes.largeHealth` | `1.5` | Health multiplier for magma cubes of size 3 and up. Rare magma cubes use `health.rareSlimes`. |
 | `magmaCubes.damageResistance` | `1.5` | Damage in the resistance tag is divided by this. `1` turns it off. |
-| `magmaCubes.knockbackResistance` | `2.0` | Knockback is divided by this. `1` turns it off. |
+| `magmaCubes.knockbackResistance` | `2.0` | Knockback, also from explosions, is divided by this. `1` turns it off. |
 | `magmaCubes.strength` | `1.35` | Attack damage multiplier. `1` turns it off. A magma cube's hit always does at least 2 damage before armor. |
 | `magmaCubes.weakness` | `1.3` | Multiplier for damage in the magma cube weakness tag. `1` makes it normal damage. |
 | `rareSlime.chance` | `0.5` | Percent chance (0 to 100) for a naturally spawned slime to be a rare slime. `0` turns them off. |
