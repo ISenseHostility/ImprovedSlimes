@@ -93,20 +93,41 @@ public final class SlimeImprovements {
     }
 
     /**
-     * Called whenever a slime is added to a level (on spawn, when it splits off a bigger slime, and every time its
-     * chunk loads) and for every loaded slime when the config is reloaded.
+     * Called whenever a slime is added to a level: on spawn, when it splits off a bigger slime, and every time its chunk
+     * loads. Only a slime that just spawned can become a rare slime, so this is the only place that rolls for it.
+     */
+    public static void onAdded(Slime slime) {
+        if (isAffected(slime) && !slime.getTags().contains(IMPROVED_TAG) && spawnedNaturally(slime)) {
+            final ImprovedSlimesConfig config = ImprovedSlimes.config();
+            if (rollRareSlime(slime, config)) {
+                makeRare(slime, config);
+            }
+        }
+        apply(slime);
+    }
+
+    /**
+     * Called before {@link #onAdded} for a slime that comes from a save. Forge saves why a mob spawned, so without this a
+     * slime from before the mod was installed or turned on could still become a rare slime.
+     */
+    public static void onLoaded(Slime slime) {
+        if (isAffected(slime)) {
+            slime.addTag(IMPROVED_TAG);
+        }
+    }
+
+    /**
+     * Brings a slime's boosts up to date. Called whenever a slime is added to a level, and for every loaded slime when
+     * the config or the datapacks are reloaded.
      */
     public static void apply(Slime slime) {
         final float oldMaxHealth = slime.getMaxHealth();
         final float healthShare = oldMaxHealth > 0 ? Mth.clamp(slime.getHealth() / oldMaxHealth, 0.0F, 1.0F) : 1;
 
         if (isAffected(slime)) {
-            final ImprovedSlimesConfig config = ImprovedSlimes.config();
-            // addTag only returns true the first time, so the rare roll never repeats.
-            if (slime.addTag(IMPROVED_TAG) && spawnedNaturally(slime) && rollRareSlime(slime, config)) {
-                makeRare(slime, config);
-            }
-            applyModifiers(slime, config);
+            // Whatever happens next, it's not a new slime anymore, so it can't become a rare slime.
+            slime.addTag(IMPROVED_TAG);
+            applyModifiers(slime, ImprovedSlimes.config());
         } else {
             removeModifiers(slime);
         }

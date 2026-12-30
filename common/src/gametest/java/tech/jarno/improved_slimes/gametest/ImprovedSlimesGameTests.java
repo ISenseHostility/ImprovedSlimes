@@ -3,9 +3,11 @@ package tech.jarno.improved_slimes.gametest;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.config.schema.BalmConfigSchema;
 import net.blay09.mods.balm.api.event.ConfigReloadedEvent;
+import net.blay09.mods.balm.api.event.EntityAddedEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +39,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * Game tests for everything the mod changes about slimes. Every loader has a class in its gametest source set
@@ -283,6 +286,39 @@ public final class ImprovedSlimesGameTests {
         finish(helper);
     }
 
+    /** Slimes that spawned while the mod was off, or before it was installed, get the boosts, but never become Bob. */
+    public static void oldSlimesNeverBecomeBob(GameTestHelper helper) {
+        final Slime[] slimes = new Slime[2];
+        with(config -> config.enabled = false, () -> {
+            for (int i = 0; i < slimes.length; i++) {
+                slimes[i] = spawn(helper, SLIME, 2, MobSpawnType.NATURAL);
+            }
+        });
+        with(config -> config.rareSlime.chance = 100, () -> {
+            // One is loaded while the mod is turned on.
+            reloadConfig(helper);
+            checkNotBob(helper, slimes[0], 2);
+            checkHealth(helper, slimes[0], 4 * 2);
+            GameEvents.onEntityAdded(new EntityAddedEvent(slimes[0], helper.getLevel()));
+            checkNotBob(helper, slimes[0], 2);
+
+            // The other one is loaded from the save later. Forge saves why a mob spawned.
+            final Slime loaded = saveAndLoad(helper, slimes[1]);
+            checkNotBob(helper, loaded, 2);
+            checkHealth(helper, loaded, 4 * 2);
+
+            // New slimes still can.
+            checkBob(helper, spawn(helper, SLIME, 2, MobSpawnType.NATURAL), 6);
+        });
+        with(config -> config.rareSlime.chance = 100, () -> {
+            // Bob himself comes back as he was.
+            final Slime bob = saveAndLoad(helper, spawn(helper, SLIME, 2, MobSpawnType.NATURAL));
+            checkBob(helper, bob, 6);
+            checkHealth(helper, bob, 36 * 1.25);
+        });
+        finish(helper);
+    }
+
     public static void bobIsMadeToFit(GameTestHelper helper) {
         with(config -> config.rareSlime.chance = 100, () -> {
             // Stone walls around a room of 3 by 3 blocks: too small for size 6 (3.12 blocks), but not for size 5 (2.6).
@@ -483,6 +519,18 @@ public final class ImprovedSlimesGameTests {
         slime.setSize(size, true);
         check(helper, level.addFreshEntity(slime), "can't spawn a slime");
         return slime;
+    }
+
+    /** Saves the slime and loads it again, like when its chunk is unloaded and comes back. */
+    private static Slime saveAndLoad(GameTestHelper helper, Slime slime) {
+        final ServerLevel level = helper.getLevel();
+        final CompoundTag tag = slime.saveWithoutId(new CompoundTag());
+        slime.discard();
+        final Slime loaded = (Slime) slime.getType().create(level);
+        check(helper, loaded != null, "can't make a slime");
+        loaded.load(tag);
+        level.addLegacyChunkEntities(Stream.of(loaded));
+        return loaded;
     }
 
     /** Fills the structure with stone, except for a room of this many blocks around the middle. */

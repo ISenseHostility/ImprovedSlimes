@@ -89,6 +89,11 @@ public class ForgeImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void oldSlimesNeverBecomeBob(GameTestHelper helper) {
+        ImprovedSlimesGameTests.oldSlimesNeverBecomeBob(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void bobIsMadeToFit(GameTestHelper helper) {
         ImprovedSlimesGameTests.bobIsMadeToFit(helper);
     }
