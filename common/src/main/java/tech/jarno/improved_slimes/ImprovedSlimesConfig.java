@@ -47,7 +47,7 @@ public class ImprovedSlimesConfig {
         @Range(min = "0.1", max = "100")
         public double damage = 1.5;
 
-        @Comment("Knockback is divided by this. 1 turns knockback resistance off.")
+        @Comment("Knockback, also from explosions, is divided by this. 1 turns knockback resistance off.")
         @Range(min = "1", max = "100")
         public double knockback = 2.0;
     }
@@ -89,7 +89,7 @@ public class ImprovedSlimesConfig {
         @Range(min = "0.1", max = "100")
         public double damageResistance = 1.5;
 
-        @Comment("Knockback is divided by this. 1 turns knockback resistance off.")
+        @Comment("Knockback, also from explosions, is divided by this. 1 turns knockback resistance off.")
         @Range(min = "1", max = "100")
         public double knockbackResistance = 2.0;
 
