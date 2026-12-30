@@ -26,6 +26,11 @@ public class FabricImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void explosionKnockbackIsHalved(GameTestHelper helper) {
+        ImprovedSlimesGameTests.explosionKnockbackIsHalved(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public void physicalDamageIsResisted(GameTestHelper helper) {
         ImprovedSlimesGameTests.physicalDamageIsResisted(helper);
     }
@@ -78,6 +83,11 @@ public class FabricImprovedSlimesGameTests {
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public void onlyNaturalSlimesBecomeBob(GameTestHelper helper) {
         ImprovedSlimesGameTests.onlyNaturalSlimesBecomeBob(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void oldSlimesNeverBecomeBob(GameTestHelper helper) {
+        ImprovedSlimesGameTests.oldSlimesNeverBecomeBob(helper);
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)

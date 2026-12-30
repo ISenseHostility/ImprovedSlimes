@@ -18,7 +18,7 @@ import java.util.List;
 public class GameEvents {
 
     /**
-     * Every slime goes through {@link SlimeImprovements#apply}, also ones the mod leaves alone, so a mob that was taken
+     * Every slime goes through {@link SlimeImprovements#onAdded}, also ones the mod leaves alone, so a mob that was taken
      * out of the affected tag loses its boosts.
      */
     public static void onEntityAdded(EntityAddedEvent event) {
@@ -26,7 +26,17 @@ public class GameEvents {
             return;
         }
 
-        SlimeImprovements.apply(slime);
+        SlimeImprovements.onAdded(slime);
+    }
+
+    /**
+     * Called on Forge and NeoForge when an entity comes from a save, before it's added to the level. Fabric doesn't need
+     * it: there, a slime from a save doesn't know why it spawned.
+     */
+    public static void onEntityLoaded(Entity entity) {
+        if (entity instanceof Slime slime && !slime.level().isClientSide()) {
+            SlimeImprovements.onLoaded(slime);
+        }
     }
 
     /**

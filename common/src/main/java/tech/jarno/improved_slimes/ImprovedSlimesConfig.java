@@ -42,7 +42,7 @@ public class ImprovedSlimesConfig {
         @Comment("Damage in the improved_slimes:slime_resistances damage type tag (attacks, projectiles, explosions and falling blocks by default) is divided by this. Other damage is normal.")
         public double damage = 1.5;
 
-        @Comment("Knockback is divided by this. 1 turns knockback resistance off.")
+        @Comment("Knockback, also from explosions, is divided by this. 1 turns knockback resistance off.")
         public double knockback = 2.0;
     }
 
@@ -75,7 +75,7 @@ public class ImprovedSlimesConfig {
         @Comment("Damage in the improved_slimes:slime_resistances damage type tag is divided by this. Other damage is normal.")
         public double damageResistance = 1.5;
 
-        @Comment("Knockback is divided by this. 1 turns knockback resistance off.")
+        @Comment("Knockback, also from explosions, is divided by this. 1 turns knockback resistance off.")
         public double knockbackResistance = 2.0;
 
         @Comment("Attack damage multiplier.")

@@ -42,6 +42,11 @@ public class ForgeImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void explosionKnockbackIsHalved(GameTestHelper helper) {
+        ImprovedSlimesGameTests.explosionKnockbackIsHalved(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void physicalDamageIsResisted(GameTestHelper helper) {
         ImprovedSlimesGameTests.physicalDamageIsResisted(helper);
     }
@@ -94,6 +99,11 @@ public class ForgeImprovedSlimesGameTests {
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void onlyNaturalSlimesBecomeBob(GameTestHelper helper) {
         ImprovedSlimesGameTests.onlyNaturalSlimesBecomeBob(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void oldSlimesNeverBecomeBob(GameTestHelper helper) {
+        ImprovedSlimesGameTests.oldSlimesNeverBecomeBob(helper);
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
