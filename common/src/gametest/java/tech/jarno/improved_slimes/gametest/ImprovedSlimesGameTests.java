@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -22,10 +23,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import tech.jarno.improved_slimes.ImprovedSlimes;
@@ -37,6 +43,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * Game tests for everything the mod changes about slimes. Every loader registers the tests in {@link #TESTS} from its
@@ -58,6 +65,7 @@ public final class ImprovedSlimesGameTests {
             new TestCase("health_depends_on_size", ImprovedSlimesGameTests::healthDependsOnSize),
             new TestCase("slimes_hit_harder", ImprovedSlimesGameTests::slimesHitHarder),
             new TestCase("knockback_is_halved", ImprovedSlimesGameTests::knockbackIsHalved),
+            new TestCase("explosion_knockback_is_halved", ImprovedSlimesGameTests::explosionKnockbackIsHalved),
             new TestCase("physical_damage_is_resisted", ImprovedSlimesGameTests::physicalDamageIsResisted),
             new TestCase("fire_and_magic_hurt_more", ImprovedSlimesGameTests::fireAndMagicHurtMore),
             new TestCase("poison_hurts_more", ImprovedSlimesGameTests::poisonHurtsMore),
@@ -69,6 +77,7 @@ public final class ImprovedSlimesGameTests {
             new TestCase("magma_cubes_can_be_left_alone", ImprovedSlimesGameTests::magmaCubesCanBeLeftAlone),
             new TestCase("natural_slimes_become_bob", ImprovedSlimesGameTests::naturalSlimesBecomeBob),
             new TestCase("only_natural_slimes_become_bob", ImprovedSlimesGameTests::onlyNaturalSlimesBecomeBob),
+            new TestCase("old_slimes_never_become_bob", ImprovedSlimesGameTests::oldSlimesNeverBecomeBob),
             new TestCase("bob_is_made_to_fit", ImprovedSlimesGameTests::bobIsMadeToFit),
             new TestCase("bobs_children_are_ordinary", ImprovedSlimesGameTests::bobsChildrenAreOrdinary),
             new TestCase("rare_slimes_can_drop_extras", ImprovedSlimesGameTests::rareSlimesCanDropExtras),
@@ -80,7 +89,8 @@ public final class ImprovedSlimesGameTests {
     private static final EntityType<? extends Slime> SLIME = EntityType.SLIME;
     private static final EntityType<? extends Slime> MAGMA_CUBE = EntityType.MAGMA_CUBE;
 
-    private static final List<Holder<Attribute>> BOOSTED = List.of(Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.KNOCKBACK_RESISTANCE);
+    private static final List<Holder<Attribute>> BOOSTED = List.of(Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.KNOCKBACK_RESISTANCE,
+            Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
 
     private static final List<ResourceKey<DamageType>> PHYSICAL = List.of(DamageTypes.PLAYER_ATTACK, DamageTypes.MOB_ATTACK,
             DamageTypes.MOB_ATTACK_NO_AGGRO, DamageTypes.STING, DamageTypes.ARROW, DamageTypes.TRIDENT, DamageTypes.EXPLOSION,
@@ -132,6 +142,31 @@ public final class ImprovedSlimesGameTests {
         with(config -> config.resistance.knockback = 4, () -> check(helper, "knockback divided by 4", knockBack(spawn(helper, SLIME, 4)), 0.25));
         with(config -> config.resistance.knockback = 1, () -> check(helper, "knockback divided by 1", knockBack(spawn(helper, SLIME, 4)), 1));
         finish(helper);
+    }
+
+    /** Explosions have a knockback resistance of their own, which wind charges use too. */
+    public static void explosionKnockbackIsHalved(GameTestHelper helper) {
+        for (EntityType<? extends Slime> type : List.of(SLIME, MAGMA_CUBE)) {
+            checkExplosionKnockBack(helper, type, new ExplosionDamageCalculator());
+            checkExplosionKnockBack(helper, type, AbstractWindCharge.EXPLOSION_DAMAGE_CALCULATOR);
+        }
+        finish(helper);
+    }
+
+    private static void checkExplosionKnockBack(GameTestHelper helper, EntityType<? extends Slime> type, ExplosionDamageCalculator explosion) {
+        final double[] normal = new double[1];
+        with(config -> config.enabled = false, () -> normal[0] = explosionKnockBack(helper, type, explosion));
+        check(helper, normal[0] > 0.1, "an explosion should push a slime away");
+        with(config -> {
+        }, () -> check(helper, "explosion knockback", explosionKnockBack(helper, type, explosion), normal[0] / 2));
+        with(config -> {
+            config.resistance.knockback = 4;
+            config.magmaCubes.knockbackResistance = 4;
+        }, () -> check(helper, "explosion knockback divided by 4", explosionKnockBack(helper, type, explosion), normal[0] / 4));
+        with(config -> {
+            config.resistance.knockback = 1;
+            config.magmaCubes.knockbackResistance = 1;
+        }, () -> check(helper, "explosion knockback divided by 1", explosionKnockBack(helper, type, explosion), normal[0]));
     }
 
     public static void physicalDamageIsResisted(GameTestHelper helper) {
@@ -304,6 +339,39 @@ public final class ImprovedSlimesGameTests {
 
             // A slime that was there before the mod, or that was made without a reason.
             checkNotBob(helper, spawn(helper, SLIME, 2), 2);
+        });
+        finish(helper);
+    }
+
+    /** Slimes that spawned while the mod was off, or before it was installed, get the boosts, but never become Bob. */
+    public static void oldSlimesNeverBecomeBob(GameTestHelper helper) {
+        final Slime[] slimes = new Slime[2];
+        with(config -> config.enabled = false, () -> {
+            for (int i = 0; i < slimes.length; i++) {
+                slimes[i] = spawn(helper, SLIME, 2, EntitySpawnReason.NATURAL);
+            }
+        });
+        with(config -> config.rareSlime.chance = 100, () -> {
+            // One is loaded while the mod is turned on.
+            reloadConfig(helper);
+            checkNotBob(helper, slimes[0], 2);
+            checkHealth(helper, slimes[0], 4 * 2);
+            GameEvents.onEntityAdded(helper.getLevel(), slimes[0]);
+            checkNotBob(helper, slimes[0], 2);
+
+            // The other one is loaded from the save later. Forge and NeoForge save why a mob spawned.
+            final Slime loaded = saveAndLoad(helper, slimes[1]);
+            checkNotBob(helper, loaded, 2);
+            checkHealth(helper, loaded, 4 * 2);
+
+            // New slimes still can.
+            checkBob(helper, spawn(helper, SLIME, 2, EntitySpawnReason.NATURAL), 6);
+        });
+        with(config -> config.rareSlime.chance = 100, () -> {
+            // Bob himself comes back as he was.
+            final Slime bob = saveAndLoad(helper, spawn(helper, SLIME, 2, EntitySpawnReason.NATURAL));
+            checkBob(helper, bob, 6);
+            checkHealth(helper, bob, 36 * 1.25);
         });
         finish(helper);
     }
@@ -509,6 +577,19 @@ public final class ImprovedSlimesGameTests {
         return slime;
     }
 
+    /** Saves the slime and loads it again, like when its chunk is unloaded and comes back. */
+    private static Slime saveAndLoad(GameTestHelper helper, Slime slime) {
+        final ServerLevel level = helper.getLevel();
+        final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        slime.saveWithoutId(output);
+        slime.discard();
+        final Slime loaded = (Slime) slime.getType().create(level, EntitySpawnReason.LOAD);
+        check(helper, loaded != null, "can't make a slime");
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult()));
+        level.addLegacyChunkEntities(Stream.of(loaded));
+        return loaded;
+    }
+
     /** Fills the structure with stone, except for a room of this many blocks around the middle. */
     private static void fillAround(GameTestHelper helper, int radius) {
         for (int x = 0; x < 5; x++) {
@@ -598,6 +679,16 @@ public final class ImprovedSlimesGameTests {
         slime.setDeltaMovement(Vec3.ZERO);
         slime.knockback(1, 1, 0);
         return slime.getDeltaMovement().horizontalDistance();
+    }
+
+    /** How fast a small explosion right next to a size 4 slime pushes it away, from a standstill. */
+    private static double explosionKnockBack(GameTestHelper helper, EntityType<? extends Slime> type, ExplosionDamageCalculator explosion) {
+        final Slime slime = spawn(helper, type, 4);
+        slime.setDeltaMovement(Vec3.ZERO);
+        helper.getLevel().explode(null, null, explosion, slime.getX() + 1, slime.getY(), slime.getZ(), 1, false, Level.ExplosionInteraction.NONE);
+        final double speed = slime.getDeltaMovement().horizontalDistance();
+        slime.discard();
+        return speed;
     }
 
     private static void checkDamage(GameTestHelper helper, EntityType<? extends Slime> type, ResourceKey<DamageType> damage, float amount, double expected) {

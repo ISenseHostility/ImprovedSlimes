@@ -65,6 +65,7 @@ public final class SlimeImprovements {
     private static final Identifier ATTACK_BOOST = ImprovedSlimes.id("attack_boost");
     private static final Identifier FLAT_ATTACK_BOOST = ImprovedSlimes.id("flat_attack_boost");
     private static final Identifier KNOCKBACK_RESISTANCE = ImprovedSlimes.id("knockback_resistance");
+    private static final Identifier EXPLOSION_KNOCKBACK_RESISTANCE = ImprovedSlimes.id("explosion_knockback_resistance");
 
     /** What a magma cube's hits do on top of its attack damage attribute. The game adds it after every modifier. */
     private static final double MAGMA_CUBE_EXTRA_DAMAGE = 2;
@@ -91,21 +92,41 @@ public final class SlimeImprovements {
     }
 
     /**
-     * Called whenever a slime is added to a level (on spawn, when it splits off a bigger slime, and every time its
-     * chunk loads) and for every loaded slime when the config is reloaded.
+     * Called whenever a slime is added to a level: on spawn, when it splits off a bigger slime, and every time its chunk
+     * loads. Only a slime that just spawned can become a rare slime, so this is the only place that rolls for it.
+     */
+    public static void onAdded(Slime slime) {
+        if (isAffected(slime) && !slime.entityTags().contains(IMPROVED_TAG) && spawnedNaturally(slime)) {
+            final ImprovedSlimesConfig config = ImprovedSlimes.config();
+            if (rollRareSlime(slime, config)) {
+                makeRare(slime, config);
+            }
+        }
+        apply(slime);
+    }
+
+    /**
+     * Called before {@link #onAdded} for a slime that comes from a save. Forge and NeoForge save why a mob spawned, so
+     * without this a slime from before the mod was installed or turned on could still become a rare slime.
+     */
+    public static void onLoaded(Slime slime) {
+        if (isAffected(slime)) {
+            slime.addTag(IMPROVED_TAG);
+        }
+    }
+
+    /**
+     * Brings a slime's boosts up to date. Called whenever a slime is added to a level, and for every loaded slime when
+     * the config or the datapacks are reloaded.
      */
     public static void apply(Slime slime) {
         final float oldMaxHealth = slime.getMaxHealth();
         final float healthShare = oldMaxHealth > 0 ? Math.clamp(slime.getHealth() / oldMaxHealth, 0.0F, 1.0F) : 1;
 
         if (isAffected(slime)) {
-            final ImprovedSlimesConfig config = ImprovedSlimes.config();
-            // addTag only returns true the first time. Slimes that split off a bigger slime copy its tags, so this is
-            // false for them too.
-            if (slime.addTag(IMPROVED_TAG) && spawnedNaturally(slime) && rollRareSlime(slime, config)) {
-                makeRare(slime, config);
-            }
-            applyModifiers(slime, config);
+            // Whatever happens next, it's not a new slime anymore, so it can't become a rare slime.
+            slime.addTag(IMPROVED_TAG);
+            applyModifiers(slime, ImprovedSlimes.config());
         } else {
             removeModifiers(slime);
         }
@@ -231,7 +252,10 @@ public final class SlimeImprovements {
 
         // Knockback is scaled by (1 - knockback resistance), so dividing it by k means a resistance of 1 - 1/k.
         final double knockbackDivisor = Math.max(1, stats.knockbackResistance());
-        setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 1 - 1 / knockbackDivisor, AttributeModifier.Operation.ADD_VALUE);
+        final double knockbackResistance = 1 - 1 / knockbackDivisor;
+        setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, knockbackResistance, AttributeModifier.Operation.ADD_VALUE);
+        // Explosions, wind charges included, only look at an attribute of their own.
+        setModifier(slime, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, EXPLOSION_KNOCKBACK_RESISTANCE, knockbackResistance, AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static void removeModifiers(Slime slime) {
@@ -239,6 +263,7 @@ public final class SlimeImprovements {
         setModifier(slime, Attributes.ATTACK_DAMAGE, ATTACK_BOOST, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(slime, Attributes.ATTACK_DAMAGE, FLAT_ATTACK_BOOST, 0, AttributeModifier.Operation.ADD_VALUE);
         setModifier(slime, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE, 0, AttributeModifier.Operation.ADD_VALUE);
+        setModifier(slime, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, EXPLOSION_KNOCKBACK_RESISTANCE, 0, AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static void setMultiplier(Slime slime, Holder<Attribute> attribute, Identifier id, double multiplier) {
