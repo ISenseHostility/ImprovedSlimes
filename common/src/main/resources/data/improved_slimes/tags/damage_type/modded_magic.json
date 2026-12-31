@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "#c:is_magic",
+      "required": false
+    },
+    {
+      "id": "#neoforge:is_magic",
+      "required": false
+    },
+    {
+      "id": "#forge:is_magic",
+      "required": false
+    }
+  ]
+}
