@@ -1,5 +1,16 @@
 # Changelog
 
+## 26.4.1.7
+
+### Fixed
+
+- Magic from other mods did normal damage to slimes and magma cubes, even though they're weak to magic. If a mod adds its damage to the magic tag of Fabric, NeoForge or Forge (`c:is_magic`, `neoforge:is_magic` or `forge:is_magic`), it now hits that weakness: 30% more damage by default. It follows the same settings: `boost.weakness`, and `magmaCubes.weakness` for magma cubes.
+- A Bob who was made smaller to fit in a cave could have less health than an ordinary slime of his size: 11.25 instead of 13.5 at size 3. He now gets the health multiplier for his size if that's higher than `health.rareSlimes`. A full-size Bob has the same health as before.
+
+### Added
+
+- The `improved_slimes:modded_magic` damage type tag decides which damage from other mods counts as magic. A datapack can add damage types to it or take them out. Minecraft's own damage types in it are ignored, so thorns and the wither effect still do normal damage.
+
 ## 26.4.1.6
 
 ### Fixed

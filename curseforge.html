@@ -23,7 +23,7 @@
 <li><strong>🛡️ Tough jelly:</strong> swords, axes, mob attacks, arrows, explosions and falling blocks only do two thirds of their damage.</li>
 <li><strong>🪨 Hard to push around:</strong> knockback is cut in half, so you can't just juggle a slime away. On 1.21.1 and up, that includes explosions and wind charges.</li>
 <li><strong>⚔️ Stronger hits:</strong> slimes deal 35% more damage.</li>
-<li><strong>🔥 Weak to fire and magic:</strong> fire, lava, fireballs, harming and poison do 30% <em>more</em> damage, and skip the damage reduction entirely.</li>
+<li><strong>🔥 Weak to fire and magic:</strong> fire, lava, fireballs, harming and poison do 30% <em>more</em> damage, and skip the damage reduction entirely. So does magic from other mods that tag it as magic.</li>
 <li><strong>👑 A rare slime:</strong> a 0.5% chance for a naturally spawned slime to become Bob, a size 6 giant.</li>
 <li><strong>🌋 Magma cubes too:</strong> the slime's fiery cousins get the same boosts, with their own settings. Fire can't hurt them, so their weakness is magic. One setting turns them off.</li>
 <li><strong>⚙️ Every number is a setting:</strong> health, resistances and damage for slimes and magma cubes, the rare slime's chance, size and extra drops, all in one config file.</li>
@@ -41,7 +41,7 @@
 <p>Whenever a slime takes damage, the mod checks what hit it:</p>
 
 <ol>
-<li><strong>Fire and magic</strong> (the <code>improved_slimes:slime_weaknesses</code> tag) are <strong>multiplied</strong> by the weakness setting. Magma cubes can't burn, so for them it's only <strong>magic</strong> (the <code>improved_slimes:magma_cube_weaknesses</code> tag).</li>
+<li><strong>Fire and magic</strong> (the <code>improved_slimes:slime_weaknesses</code> tag) are <strong>multiplied</strong> by the weakness setting. Magma cubes can't burn, so for them it's only <strong>magic</strong> (the <code>improved_slimes:magma_cube_weaknesses</code> tag). Magic from other mods counts as the game's own magic.</li>
 <li>Damage that ignores invulnerability, like <code>/kill</code> and the void, is left alone.</li>
 <li><strong>Attacks, projectiles, explosions and falling blocks</strong> (the <code>improved_slimes:slime_resistances</code> tag) are <strong>divided</strong> by the damage resistance setting.</li>
 <li>Anything else, like cactus or the wither effect, does normal damage.</li>
@@ -55,7 +55,7 @@
 
 <ul>
 <li>Only slimes that spawn on their own can become Bob. Slimes from spawn eggs, spawners or <code>/summon</code> keep the size they were given, and so do slimes that were there before you installed the mod or turned it on.</li>
-<li>Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. A slime that can't grow at all stays an ordinary slime.</li>
+<li>Slimes spawn in caves, so if there isn't room for a size 6 slime, Bob is as big as fits. He then has at least as much health as an ordinary slime of that size. A slime that can't grow at all stays an ordinary slime.</li>
 <li>When Bob dies, he splits like any slime. His little ones inherit the name, but they're ordinary slimes.</li>
 <li>Want a reward for beating him? Set <code>rareSlime.extraDrops</code>, and he drops that many slimeballs. A rare magma cube drops magma cream. It's off by default.</li>
 </ul>
@@ -82,7 +82,7 @@
 <tr><td><code>affectMagmaCubes</code></td><td>true</td><td>Whether magma cubes get the changes. Their numbers are in <code>magmaCubes</code>.</td></tr>
 <tr><td><code>health.smallSlimes</code></td><td>2.0</td><td>Health multiplier for slimes of size 1 and 2.</td></tr>
 <tr><td><code>health.largeSlimes</code></td><td>1.5</td><td>Health multiplier for slimes of size 3 and up.</td></tr>
-<tr><td><code>health.rareSlimes</code></td><td>1.25</td><td>Health multiplier for rare slimes, on top of their bigger size.</td></tr>
+<tr><td><code>health.rareSlimes</code></td><td>1.25</td><td>Health multiplier for rare slimes, on top of their bigger size. One that was made smaller to fit uses the multiplier for its size if that's higher.</td></tr>
 <tr><td><code>resistance.damage</code></td><td>1.5</td><td>Damage in the resistance tag is divided by this. <code>1</code> turns it off.</td></tr>
 <tr><td><code>resistance.knockback</code></td><td>2.0</td><td>Knockback is divided by this, on 1.21.1 and up also from explosions. <code>1</code> turns it off.</td></tr>
 <tr><td><code>boost.strength</code></td><td>1.35</td><td>Attack damage multiplier. <code>1</code> turns it off.</td></tr>
@@ -107,6 +107,7 @@
 <li><code>improved_slimes:slime_resistances</code> (damage types): player and mob attacks, stings, projectiles, explosions and falling blocks.</li>
 <li><code>improved_slimes:slime_weaknesses</code> (damage types): fire and magic, for slimes. Poison counts as magic, also on NeoForge, where it has its own damage type.</li>
 <li><code>improved_slimes:magma_cube_weaknesses</code> (damage types): magic, for magma cubes, with poison counted the same way.</li>
+<li><code>improved_slimes:modded_magic</code> (damage types): everything in the magic tags mods use: <code>c:is_magic</code>, <code>neoforge:is_magic</code> and <code>forge:is_magic</code>. It does what the game's own magic does. Minecraft's own damage types in it are ignored.</li>
 </ul>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/ImprovedSlimes/master/branding/headers/compatibility.gif" alt="Compatibility" width="800" /></p>
@@ -114,7 +115,7 @@
 <ul>
 <li><strong>Modded slimes:</strong> slimes from other mods aren't changed unless they're in the <code>improved_slimes:affected</code> tag. A datapack can add them, and they get the slime's changes.</li>
 <li><strong>Other mods that change slime stats:</strong> the boosts are multipliers on a slime's base stats, so they stack with changes from other mods instead of overwriting them.</li>
-<li><strong>Damage and combat mods:</strong> modded weapons that deal the vanilla player or mob attack damage are resisted; other damage types from mods do normal damage unless a datapack adds them to one of the tags.</li>
+<li><strong>Damage and combat mods:</strong> modded weapons that deal the vanilla player or mob attack damage are resisted. Magic from other mods hits the weakness to magic if the mod adds it to the magic tag of Fabric (<code>c:is_magic</code>), NeoForge (<code>neoforge:is_magic</code>) or Forge (<code>forge:is_magic</code>). Other damage types from mods do normal damage unless a datapack adds them to one of the tags.</li>
 </ul>
 
 <p>Found a mod that doesn't get along? Please <a href="https://github.com/ISenseHostility/ImprovedSlimes/issues">open an issue</a>.</p>
