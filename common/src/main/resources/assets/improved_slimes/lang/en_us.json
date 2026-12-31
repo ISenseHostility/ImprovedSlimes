@@ -14,7 +14,7 @@
   "config.improved_slimes.health.largeSlimes": "Large slimes",
   "config.improved_slimes.health.largeSlimes.tooltip": "Health multiplier for large slimes (size 3 and up).",
   "config.improved_slimes.health.rareSlimes": "Rare slimes",
-  "config.improved_slimes.health.rareSlimes.tooltip": "Health multiplier for rare slimes, magma cubes included. Used instead of the multipliers for their size.",
+  "config.improved_slimes.health.rareSlimes.tooltip": "Health multiplier for rare slimes, magma cubes included. Used instead of the multipliers for their size. A rare slime that was made smaller to fit uses the one for its size if that is higher.",
   "config.improved_slimes.resistance": "Resistance",
   "config.improved_slimes.resistance.damage": "Physical damage",
   "config.improved_slimes.resistance.damage.tooltip": "Damage in the improved_slimes:slime_resistances damage type tag (attacks, projectiles, explosions and falling blocks by default) is divided by this. Other damage is normal.",

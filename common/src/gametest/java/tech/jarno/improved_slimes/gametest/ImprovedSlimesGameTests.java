@@ -9,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -68,6 +69,12 @@ public final class ImprovedSlimesGameTests {
     private static final List<ResourceKey<DamageType>> MAGIC = List.of(DamageTypes.MAGIC, DamageTypes.INDIRECT_MAGIC);
     private static final List<ResourceKey<DamageType>> OTHER = List.of(DamageTypes.DROWN, DamageTypes.CACTUS, DamageTypes.WITHER,
             DamageTypes.FREEZE, DamageTypes.GENERIC, DamageTypes.FELL_OUT_OF_WORLD);
+
+    /** Magic from another mod, in the magic tag of Fabric, NeoForge or Forge. They're in the gametest resources. */
+    private static final List<ResourceKey<DamageType>> MODDED_MAGIC = List.of(testDamage("c_magic"), testDamage("neoforge_magic"),
+            testDamage("forge_magic"));
+    /** Is in a magic tag too, but is meant to kill anything, like /kill. */
+    private static final ResourceKey<DamageType> MODDED_KILL = testDamage("kill_magic");
 
     /** The middle of the structure, one block up. A size 6 slime (3.12 blocks) fits there. */
     private static final BlockPos MIDDLE = new BlockPos(2, 1, 2);
@@ -129,6 +136,23 @@ public final class ImprovedSlimesGameTests {
         finish(helper);
     }
 
+    /** The game's own damage types in the loaders' magic tags, like the wither effect, stay normal: see {@link #OTHER}. */
+    public static void moddedMagicHurtsMore(GameTestHelper helper) {
+        with(config -> {
+        }, () -> {
+            for (ResourceKey<DamageType> type : MODDED_MAGIC) {
+                checkDamage(helper, SLIME, type, 6, 6 * 1.3);
+            }
+            checkDamage(helper, SLIME, MODDED_KILL, 6, 6);
+
+            final DamageSource magic = damageSource(helper.getLevel(), MODDED_MAGIC.get(0));
+            check(helper, "modded magic on a magma cube", SlimeImprovements.adjustDamage(spawn(helper, MAGMA_CUBE, 4), magic, 6), 6 * 1.3);
+        });
+        with(config -> config.boost.weakness = 2, () -> checkDamage(helper, SLIME, MODDED_MAGIC.get(0), 6, 12));
+        with(config -> config.enabled = false, () -> checkDamage(helper, SLIME, MODDED_MAGIC.get(0), 6, 6));
+        finish(helper);
+    }
+
     /** Uses the effect itself instead of a damage type, because NeoForge gives poison a damage type of its own. */
     public static void poisonHurtsMore(GameTestHelper helper) {
         for (EntityType<? extends Slime> type : List.of(SLIME, MAGMA_CUBE)) {
@@ -154,11 +178,12 @@ public final class ImprovedSlimesGameTests {
             helper.getLevel().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).listElements().forEach(type -> {
                 final boolean resisted = type.is(SlimeImprovements.RESISTANCES) && !type.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
                 final double normal = resisted ? 6 / 1.5 : 6;
+                final boolean moddedMagic = MODDED_MAGIC.contains(type.key());
                 final DamageSource source = new DamageSource(type);
                 check(helper, type.key() + " on a slime", SlimeImprovements.adjustDamage(slime, source, 6),
-                        type.is(SlimeImprovements.SLIME_WEAKNESSES) ? 6 * 1.3 : normal);
+                        type.is(SlimeImprovements.SLIME_WEAKNESSES) || moddedMagic ? 6 * 1.3 : normal);
                 check(helper, type.key() + " on a magma cube", SlimeImprovements.adjustDamage(magmaCube, source, 6),
-                        type.is(SlimeImprovements.MAGMA_CUBE_WEAKNESSES) ? 6 * 1.3 : normal);
+                        type.is(SlimeImprovements.MAGMA_CUBE_WEAKNESSES) || moddedMagic ? 6 * 1.3 : normal);
             });
 
             check(helper, SlimeImprovements.isAffected(slime), "slimes should be in the affected tag");
@@ -330,6 +355,31 @@ public final class ImprovedSlimesGameTests {
             final Slime slime = spawn(helper, SLIME, 1, MobSpawnType.NATURAL);
             checkNotBob(helper, slime, 1);
             checkHealth(helper, slime, 2);
+        });
+        finish(helper);
+    }
+
+    /** A Bob who was made smaller to fit has at least the health of an ordinary slime of his size. */
+    public static void smallerBobsAreNotWeaker(GameTestHelper helper) {
+        // A room of 3 by 3 blocks that is 2 high: size 3 (1.56 blocks) is the biggest that fits.
+        fillAround(helper, 1);
+        for (int x = 0; x < 5; x++) {
+            for (int z = 0; z < 5; z++) {
+                helper.setBlock(new BlockPos(x, MIDDLE.getY() + 2, z), Blocks.STONE);
+            }
+        }
+        with(config -> config.rareSlime.chance = 100, () -> {
+            final Slime bob = spawn(helper, SLIME, 1, MobSpawnType.NATURAL);
+            checkBob(helper, bob, 3);
+            checkHealth(helper, bob, 9 * 1.5);
+        });
+        with(config -> {
+            config.rareSlime.chance = 100;
+            config.health.rareSlimes = 3;
+            config.magmaCubes.largeHealth = 4;
+        }, () -> {
+            checkHealth(helper, spawn(helper, SLIME, 1, MobSpawnType.NATURAL), 9 * 3);
+            checkHealth(helper, spawn(helper, MAGMA_CUBE, 1, MobSpawnType.NATURAL), 9 * 4);
         });
         finish(helper);
     }
@@ -548,7 +598,15 @@ public final class ImprovedSlimesGameTests {
 
     private static void hurt(Slime slime, ResourceKey<DamageType> type, float amount) {
         final ServerLevel level = (ServerLevel) slime.level();
-        slime.hurt(new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type)), amount);
+        slime.hurt(damageSource(level, type), amount);
+    }
+
+    private static DamageSource damageSource(ServerLevel level, ResourceKey<DamageType> type) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type));
+    }
+
+    private static ResourceKey<DamageType> testDamage(String name) {
+        return ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(ImprovedSlimes.MOD_ID + "_gametest", name));
     }
 
     /** How much health a fresh size 4 slime loses to this much damage, through all of the game's own steps. */

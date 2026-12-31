@@ -34,7 +34,7 @@ public class ImprovedSlimesConfig {
         @Comment("Health multiplier for large slimes (size 3 and up).")
         public double largeSlimes = 1.5;
 
-        @Comment("Health multiplier for rare slimes, magma cubes included. Used instead of the multipliers for their size.")
+        @Comment("Health multiplier for rare slimes, magma cubes included. Used instead of the multipliers for their size. A rare slime that was made smaller to fit uses the one for its size if that is higher.")
         public double rareSlimes = 1.25;
     }
 

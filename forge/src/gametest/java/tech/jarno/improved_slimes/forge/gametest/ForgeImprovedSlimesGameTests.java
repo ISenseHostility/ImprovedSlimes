@@ -44,6 +44,11 @@ public class ForgeImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void moddedMagicHurtsMore(GameTestHelper helper) {
+        ImprovedSlimesGameTests.moddedMagicHurtsMore(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void poisonHurtsMore(GameTestHelper helper) {
         ImprovedSlimesGameTests.poisonHurtsMore(helper);
     }
@@ -96,6 +101,11 @@ public class ForgeImprovedSlimesGameTests {
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void bobIsMadeToFit(GameTestHelper helper) {
         ImprovedSlimesGameTests.bobIsMadeToFit(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void smallerBobsAreNotWeaker(GameTestHelper helper) {
+        ImprovedSlimesGameTests.smallerBobsAreNotWeaker(helper);
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)

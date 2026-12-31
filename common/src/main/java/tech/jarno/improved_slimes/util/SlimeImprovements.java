@@ -60,6 +60,13 @@ public final class SlimeImprovements {
      */
     public static final TagKey<DamageType> RESISTANCES = TagKey.create(Registries.DAMAGE_TYPE, ImprovedSlimes.id("slime_resistances"));
 
+    /**
+     * Damage types from other mods that count as magic: what mods put in the loaders' own magic tags by default. They do
+     * what the game's magic does to a slime. The game's own damage types are ignored here, because NeoForge's magic tag
+     * has some that aren't magic to a slime, like thorns and the wither effect.
+     */
+    public static final TagKey<DamageType> MODDED_MAGIC = TagKey.create(Registries.DAMAGE_TYPE, ImprovedSlimes.id("modded_magic"));
+
     private static final String RARE_SLIME_NAME_KEY = "improved_slimes.rare_slime.name";
     private static final String RARE_SLIME_NAME_FALLBACK = "Bob";
 
@@ -162,20 +169,31 @@ public final class SlimeImprovements {
 
     /**
      * Damage the slime is weak to is multiplied, damage it resists is divided by its resistance, and anything else
-     * (drowning, cactus, wither and the like) is left alone.
+     * (drowning, cactus, wither and the like) is left alone. Magic from other mods does what the game's own magic does.
      */
     public static float adjustDamage(Slime slime, DamageSource source, float amount) {
         final Stats stats = Stats.of(slime, ImprovedSlimes.config());
-        if (source.is(stats.weaknesses())) {
+        if (isIn(stats.weaknesses(), slime, source)) {
             return amount * (float) Math.max(0, stats.weakness());
         }
 
         // Leave /kill and the void alone, even if a datapack adds them to the resistances.
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !source.is(RESISTANCES)) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !isIn(RESISTANCES, slime, source)) {
             return amount;
         }
 
         return amount / (float) Math.max(MIN_FACTOR, stats.damageResistance());
+    }
+
+    /** Whether the damage is in the tag, or is magic from another mod while the game's own magic is in the tag. */
+    private static boolean isIn(TagKey<DamageType> tag, Slime slime, DamageSource source) {
+        return source.is(tag) || isModdedMagic(source) && slime.damageSources().magic().is(tag);
+    }
+
+    private static boolean isModdedMagic(DamageSource source) {
+        return source.is(MODDED_MAGIC) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && source.typeHolder().unwrapKey()
+                .filter(key -> !key.location().getNamespace().equals("minecraft"))
+                .isPresent();
     }
 
     public static boolean isRare(Slime slime) {
@@ -197,7 +215,7 @@ public final class SlimeImprovements {
     }
 
     private static void makeRare(Slime slime, ImprovedSlimesConfig config) {
-        if (!resizeToFit(slime, Mth.clamp(config.rareSlime.size, Slime.MIN_SIZE, Slime.MAX_SIZE))) {
+        if (!resizeToFit(slime, rareSize(config))) {
             return;
         }
 
@@ -206,6 +224,11 @@ public final class SlimeImprovements {
             // The fallback is shown to players who don't have the mod installed.
             slime.setCustomName(Component.translatableWithFallback(RARE_SLIME_NAME_KEY, RARE_SLIME_NAME_FALLBACK));
         }
+    }
+
+    /** How big rare slimes are when there's room for them. */
+    private static int rareSize(ImprovedSlimesConfig config) {
+        return Mth.clamp(config.rareSlime.size, Slime.MIN_SIZE, Slime.MAX_SIZE);
     }
 
     /**
@@ -233,13 +256,15 @@ public final class SlimeImprovements {
 
     private static void applyModifiers(Slime slime, ImprovedSlimesConfig config) {
         final Stats stats = Stats.of(slime, config);
+        final double sizeHealth = slime.getSize() >= LARGE_SLIME_SIZE ? stats.largeHealth() : stats.smallHealth();
         final double health;
-        if (isRare(slime)) {
-            health = config.health.rareSlimes;
-        } else if (slime.getSize() >= LARGE_SLIME_SIZE) {
-            health = stats.largeHealth();
+        if (!isRare(slime)) {
+            health = sizeHealth;
+        } else if (slime.getSize() < rareSize(config)) {
+            // It was made smaller to fit. It shouldn't be weaker than an ordinary slime of the same size.
+            health = Math.max(config.health.rareSlimes, sizeHealth);
         } else {
-            health = stats.smallHealth();
+            health = config.health.rareSlimes;
         }
 
         setMultiplier(slime, Attributes.MAX_HEALTH, HEALTH_BOOST, Math.max(MIN_FACTOR, health));
