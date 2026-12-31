@@ -41,6 +41,11 @@ public class FabricImprovedSlimesGameTests {
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void moddedMagicHurtsMore(GameTestHelper helper) {
+        ImprovedSlimesGameTests.moddedMagicHurtsMore(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void poisonHurtsMore(GameTestHelper helper) {
         ImprovedSlimesGameTests.poisonHurtsMore(helper);
     }
@@ -93,6 +98,11 @@ public class FabricImprovedSlimesGameTests {
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void bobIsMadeToFit(GameTestHelper helper) {
         ImprovedSlimesGameTests.bobIsMadeToFit(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void smallerBobsAreNotWeaker(GameTestHelper helper) {
+        ImprovedSlimesGameTests.smallerBobsAreNotWeaker(helper);
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
