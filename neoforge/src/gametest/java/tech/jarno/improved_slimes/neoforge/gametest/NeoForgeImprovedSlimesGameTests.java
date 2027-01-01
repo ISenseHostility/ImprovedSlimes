@@ -54,6 +54,11 @@ public class NeoForgeImprovedSlimesGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void moddedWeaponsAreResisted(GameTestHelper helper) {
+        ImprovedSlimesGameTests.moddedWeaponsAreResisted(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void poisonHurtsMore(GameTestHelper helper) {
         ImprovedSlimesGameTests.poisonHurtsMore(helper);
     }

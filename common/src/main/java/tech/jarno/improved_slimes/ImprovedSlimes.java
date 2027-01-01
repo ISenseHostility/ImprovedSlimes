@@ -56,6 +56,14 @@ public class ImprovedSlimes implements BalmModule {
         configId = config.registerConfig(ImprovedSlimesConfig.class).identifier();
     }
 
+    /**
+     * Reads the config file again. Only for Fabric, where Balm reads the file each time a config is registered and
+     * nothing else notices that it changed. Forge and NeoForge watch the file themselves.
+     */
+    public static void reloadConfigFile() {
+        balmConfig.registerConfig(balmConfig.getSchema(ImprovedSlimesConfig.class));
+    }
+
     @Override
     public void registerEvents(BalmEvents events) {
         events.onEvent(EntityAddedEvent.class, GameEvents::onEntityAdded);

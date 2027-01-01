@@ -40,8 +40,12 @@ import tech.jarno.improved_slimes.ImprovedSlimesConfig;
 import tech.jarno.improved_slimes.event.GameEvents;
 import tech.jarno.improved_slimes.util.SlimeImprovements;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -78,7 +82,12 @@ public final class ImprovedSlimesGameTests {
     /** Magic from another mod, in the magic tag of Fabric, NeoForge or Forge. They're in the gametest resources. */
     private static final List<ResourceKey<DamageType>> MODDED_MAGIC = List.of(testDamage("c_magic"), testDamage("neoforge_magic"),
             testDamage("forge_magic"));
-    /** Is in a magic tag too, but is meant to kill anything, like /kill. */
+    /** Weapons from another mod, in the physical damage tag of Fabric, NeoForge or Forge. */
+    private static final List<ResourceKey<DamageType>> MODDED_PHYSICAL = List.of(testDamage("c_physical"), testDamage("neoforge_physical"),
+            testDamage("forge_physical"));
+    /** Is in both a magic and a physical tag, like a magic sword. */
+    private static final ResourceKey<DamageType> MODDED_MAGIC_WEAPON = testDamage("magic_weapon");
+    /** Is in a magic tag and a physical tag too, but is meant to kill anything, like /kill. */
     private static final ResourceKey<DamageType> MODDED_KILL = testDamage("kill_magic");
 
     /** The middle of the structure, one block up. A size 6 slime (3.12 blocks) fits there. */
@@ -183,6 +192,28 @@ public final class ImprovedSlimesGameTests {
         finish(helper);
     }
 
+    /** The game's own damage types in the loaders' physical tags, like cactus, stay normal: see {@link #OTHER}. */
+    public static void moddedWeaponsAreResisted(GameTestHelper helper) {
+        with(config -> {
+        }, () -> {
+            for (ResourceKey<DamageType> type : MODDED_PHYSICAL) {
+                checkDamage(helper, SLIME, type, 6, 4);
+            }
+            checkDamage(helper, SLIME, MODDED_MAGIC_WEAPON, 6, 6 * 1.3);
+            checkDamage(helper, SLIME, MODDED_KILL, 6, 6);
+        });
+        with(config -> {
+            config.resistance.damage = 3;
+            config.magmaCubes.damageResistance = 2;
+        }, () -> {
+            checkDamage(helper, SLIME, MODDED_PHYSICAL.get(0), 6, 2);
+            final DamageSource physical = damageSource(helper.getLevel(), MODDED_PHYSICAL.get(0));
+            check(helper, "a modded weapon on a magma cube", SlimeImprovements.adjustDamage(spawn(helper, MAGMA_CUBE, 4), physical, 6), 3);
+        });
+        with(config -> config.enabled = false, () -> checkDamage(helper, SLIME, MODDED_PHYSICAL.get(0), 6, 6));
+        finish(helper);
+    }
+
     /** Uses the effect itself instead of a damage type, because NeoForge gives poison a damage type of its own. */
     public static void poisonHurtsMore(GameTestHelper helper) {
         for (EntityType<? extends Slime> type : List.of(SLIME, MAGMA_CUBE)) {
@@ -206,9 +237,10 @@ public final class ImprovedSlimesGameTests {
             final Slime slime = spawn(helper, SLIME, 4);
             final Slime magmaCube = spawn(helper, MAGMA_CUBE, 4);
             helper.getLevel().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).listElements().forEach(type -> {
-                final boolean resisted = type.is(SlimeImprovements.RESISTANCES) && !type.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+                final boolean resisted = (type.is(SlimeImprovements.RESISTANCES) || MODDED_PHYSICAL.contains(type.key()))
+                        && !type.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
                 final double normal = resisted ? 6 / 1.5 : 6;
-                final boolean moddedMagic = MODDED_MAGIC.contains(type.key());
+                final boolean moddedMagic = MODDED_MAGIC.contains(type.key()) || MODDED_MAGIC_WEAPON.equals(type.key());
                 final DamageSource source = new DamageSource(type);
                 check(helper, type.key() + " on a slime", SlimeImprovements.adjustDamage(slime, source, 6),
                         type.is(SlimeImprovements.SLIME_WEAKNESSES) || moddedMagic ? 6 * 1.3 : normal);
@@ -567,6 +599,57 @@ public final class ImprovedSlimesGameTests {
             check(helper, "health after turning the mod off", slime[0].getHealth(), 8);
         });
         finish(helper);
+    }
+
+    /**
+     * The test above for Fabric, where /reload also reads the config file again. So this changes the settings like a
+     * player does, in the file, and nothing but the reload can bring them to the slime.
+     */
+    public static void datapackReloadReadsTheConfigFile(GameTestHelper helper, Path configFile) {
+        final String original = read(configFile);
+        final Slime slime = spawn(helper, SLIME, 4);
+        try {
+            check(helper, "max health with the default settings", slime.getMaxHealth(), 24);
+            slime.setHealth(12);
+
+            write(configFile, changed(helper, original, "largeSlimes = 1.5", "largeSlimes = 3.0"));
+            check(helper, "max health before the reload", slime.getMaxHealth(), 24);
+            reloadDatapacks(helper);
+            check(helper, "max health after the reload", slime.getMaxHealth(), 48);
+            check(helper, "health after the reload", slime.getHealth(), 24);
+
+            write(configFile, changed(helper, original, "enabled = true", "enabled = false"));
+            reloadDatapacks(helper);
+            checkNoBoosts(helper, slime);
+            check(helper, "health after turning the mod off", slime.getHealth(), 8);
+        } finally {
+            write(configFile, original);
+            reloadDatapacks(helper);
+        }
+        check(helper, "max health after putting the file back", slime.getMaxHealth(), 24);
+        check(helper, "health after putting the file back", slime.getHealth(), 12);
+        finish(helper);
+    }
+
+    private static String changed(GameTestHelper helper, String config, String from, String to) {
+        check(helper, config.contains(from), "the config file should have " + from);
+        return config.replace(from, to);
+    }
+
+    private static String read(Path file) {
+        try {
+            return Files.readString(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void write(Path file, String content) {
+        try {
+            Files.writeString(file, content);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Removes the test's slimes, so a config reload in another test has nothing to do with them. */
