@@ -65,6 +65,13 @@ public final class SlimeImprovements {
      */
     public static final TagKey<DamageType> MODDED_MAGIC = TagKey.create(Registries.DAMAGE_TYPE, ImprovedSlimes.id("modded_magic"));
 
+    /**
+     * Damage types from other mods that count as attacks: what mods put in the loaders' own physical damage tags by
+     * default. They do what the game's mob attacks do to a slime. The game's own damage types are ignored here too,
+     * because NeoForge's physical tag has some that slimes don't resist, like cactus and suffocation.
+     */
+    public static final TagKey<DamageType> MODDED_PHYSICAL = TagKey.create(Registries.DAMAGE_TYPE, ImprovedSlimes.id("modded_physical"));
+
     private static final String RARE_SLIME_NAME_KEY = "improved_slimes.rare_slime.name";
     private static final String RARE_SLIME_NAME_FALLBACK = "Bob";
 
@@ -169,7 +176,9 @@ public final class SlimeImprovements {
 
     /**
      * Damage the slime is weak to is multiplied, damage it resists is divided by its resistance, and anything else
-     * (drowning, cactus, wither and the like) is left alone. Magic from other mods does what the game's own magic does.
+     * (drowning, cactus, wither and the like) is left alone. Magic from other mods does what the game's own magic does, and
+     * physical damage from other mods does what the game's own attacks do. Damage that is both counts as magic first,
+     * because weaknesses go before resistances.
      */
     public static float adjustDamage(Slime slime, DamageSource source, float amount) {
         final Stats stats = Stats.of(slime, ImprovedSlimes.config());
@@ -185,13 +194,15 @@ public final class SlimeImprovements {
         return amount / (float) Math.max(MIN_FACTOR, stats.damageResistance());
     }
 
-    /** Whether the damage is in the tag, or is magic from another mod while the game's own magic is in the tag. */
+    /** Whether the damage is in the tag, or is magic or an attack from another mod while the game's own is in the tag. */
     private static boolean isIn(TagKey<DamageType> tag, Slime slime, DamageSource source) {
-        return source.is(tag) || isModdedMagic(source) && slime.damageSources().magic().is(tag);
+        return source.is(tag)
+                || isModded(MODDED_MAGIC, source) && slime.damageSources().magic().is(tag)
+                || isModded(MODDED_PHYSICAL, source) && slime.damageSources().mobAttack(slime).is(tag);
     }
 
-    private static boolean isModdedMagic(DamageSource source) {
-        return source.is(MODDED_MAGIC) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && source.typeHolder().unwrapKey()
+    private static boolean isModded(TagKey<DamageType> tag, DamageSource source) {
+        return source.is(tag) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && source.typeHolder().unwrapKey()
                 .filter(key -> !key.identifier().getNamespace().equals("minecraft"))
                 .isPresent();
     }
