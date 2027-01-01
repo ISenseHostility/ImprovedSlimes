@@ -1,5 +1,19 @@
 # Changelog
 
+## 21.1.0.9
+
+### Fixed
+
+- Weapons from other mods that have their own damage type did full damage to slimes and magma cubes, while swords and axes do two thirds. If a mod adds its damage to the physical damage tag of Fabric, NeoForge or Forge (`c:is_physical`, `neoforge:is_physical` or `forge:is_physical`), slimes now resist it like any other attack. It follows the same settings: `resistance.damage`, and `magmaCubes.damageResistance` for magma cubes. Magic weapons still hit the weakness to magic.
+
+### Added
+
+- The `improved_slimes:modded_physical` damage type tag decides which damage from other mods counts as an attack. A datapack can add damage types to it or take them out. Minecraft's own damage types in it are ignored, so cactus and suffocation still do normal damage.
+
+### Changed
+
+- On Fabric, `/reload` now also reads the config file again, and slimes that are loaded get the new settings right away. A Fabric server used to need a restart for that.
+
 ## 21.1.0.8
 
 ### Fixed
