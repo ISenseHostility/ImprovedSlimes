@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "#c:is_physical",
+      "required": false
+    },
+    {
+      "id": "#neoforge:is_physical",
+      "required": false
+    },
+    {
+      "id": "#forge:is_physical",
+      "required": false
+    }
+  ]
+}

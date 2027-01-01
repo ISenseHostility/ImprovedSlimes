@@ -1,6 +1,7 @@
 package tech.jarno.improved_slimes.fabric.gametest;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.gametest.framework.GameTestHelper;
 import tech.jarno.improved_slimes.gametest.ImprovedSlimesGameTests;
 
@@ -43,6 +44,11 @@ public class FabricImprovedSlimesGameTests {
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void moddedMagicHurtsMore(GameTestHelper helper) {
         ImprovedSlimesGameTests.moddedMagicHurtsMore(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void moddedWeaponsAreResisted(GameTestHelper helper) {
+        ImprovedSlimesGameTests.moddedWeaponsAreResisted(helper);
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
@@ -132,6 +138,7 @@ public class FabricImprovedSlimesGameTests {
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void datapackReloadUpdatesSlimes(GameTestHelper helper) {
-        ImprovedSlimesGameTests.datapackReloadUpdatesSlimes(helper);
+        ImprovedSlimesGameTests.datapackReloadReadsTheConfigFile(helper,
+                FabricLoader.getInstance().getConfigDir().resolve("improved_slimes-common.toml"));
     }
 }
