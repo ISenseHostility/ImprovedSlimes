@@ -32,7 +32,7 @@ And every now and then, a slime spawns as **Bob**: a big, rare slime that is tou
 <img src="branding/headers/features.png" alt="Features" width="100%">
 
 - **💚 More health:** small slimes get twice their normal health, large slimes one and a half times.
-- **🛡️ Tough jelly:** swords, axes, mob attacks, arrows, explosions and falling blocks only do two thirds of their damage.
+- **🛡️ Tough jelly:** swords, axes, mob attacks, arrows, explosions and falling blocks only do two thirds of their damage. So do weapons from other mods that tag their damage as physical.
 - **🪨 Hard to push around:** knockback is cut in half, so you can't just juggle a slime away.
 - **⚔️ Stronger hits:** slimes deal 35% more damage.
 - **🔥 Weak to fire and magic:** fire, lava, fireballs, harming and poison do 30% *more* damage, and skip the damage reduction entirely. So does magic from other mods that tag it as magic.
@@ -54,7 +54,7 @@ Whenever a slime takes damage, the mod checks the damage type:
 
 1. Damage it is weak to is **multiplied**: for slimes, damage in the `improved_slimes:slime_weaknesses` tag (fire and magic by default) by `boost.weakness`; for magma cubes, damage in the `improved_slimes:magma_cube_weaknesses` tag (magic by default) by `magmaCubes.weakness`. Magic from other mods (the `improved_slimes:modded_magic` tag) counts as the game's own magic.
 2. Damage that ignores invulnerability, like `/kill` and the void, is left alone.
-3. Damage in the `improved_slimes:slime_resistances` tag (player and mob attacks, projectiles, explosions and falling blocks by default) is **divided** by `resistance.damage`, or `magmaCubes.damageResistance` for magma cubes.
+3. Damage in the `improved_slimes:slime_resistances` tag (player and mob attacks, projectiles, explosions and falling blocks by default) is **divided** by `resistance.damage`, or `magmaCubes.damageResistance` for magma cubes. Physical damage from other mods (the `improved_slimes:modded_physical` tag) counts as a mob attack.
 4. Anything else, like cactus, suffocation or the wither effect, does normal damage.
 
 > [!TIP]
@@ -87,7 +87,7 @@ For multiplayer, install it on the server and on every client.
 <a name="configuration"></a>
 <img src="branding/headers/configuration.png" alt="Configuration" width="100%">
 
-The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. On Forge, changes reach slimes that are loaded as soon as Forge notices the file was saved, and other slimes when their chunk loads. Forge for 1.20.1 doesn't notice every save (it depends on how your editor writes the file), so if a change doesn't show up, restart the game or server. On Fabric, changes apply to each slime the next time it loads, and a Fabric server reads the file only when it starts, so restart it after editing. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
+The config file is created the first time you start the game, at `config/improved_slimes-common.toml`. On Forge, changes reach slimes that are loaded as soon as Forge notices the file was saved, and other slimes when their chunk loads. Forge for 1.20.1 doesn't notice every save (it depends on how your editor writes the file), so if a change doesn't show up, restart the game or server. On Fabric, run `/reload` after editing the file: that reads it again and updates the slimes that are loaded. Changes you make in a config screen on Fabric reach a slime the next time it loads, or when you run `/reload`. With the default values, it looks like this on Fabric (Forge and NeoForge write the same options with a slightly different layout):
 
 ```toml
 # Whether magma cubes get the changes. Their numbers are in the magmaCubes section. Which mobs count as slimes is set by the improved_slimes:affected entity type tag.
@@ -176,6 +176,7 @@ Health multipliers and damage resistances can't go below 0.1, so a 0 can't leave
 | `improved_slimes:slime_weaknesses` | damage type | fire and magic, for slimes |
 | `improved_slimes:magma_cube_weaknesses` | damage type | magic, for magma cubes |
 | `improved_slimes:modded_magic` | damage type | everything in the magic tags mods use: `c:is_magic`, `neoforge:is_magic` and `forge:is_magic`. It does what the game's own magic does. Minecraft's own damage types in it are ignored |
+| `improved_slimes:modded_physical` | damage type | everything in the physical damage tags mods use: `c:is_physical`, `neoforge:is_physical` and `forge:is_physical`. It does what the game's own mob attacks do. Minecraft's own damage types in it are ignored |
 
 For example, to make slimes weak to explosions instead of magic, use `data/improved_slimes/tags/damage_type/slime_weaknesses.json`:
 
@@ -201,7 +202,7 @@ Only the slime and mobs built on it (the magma cube is one) can be changed; othe
 
 - **Modded slimes:** slimes from other mods aren't changed unless they're in the `improved_slimes:affected` tag. A datapack can add them, and they get the slime's changes.
 - **Other mods that change slime stats:** the boosts are multipliers on a slime's base stats, so they stack with modifiers from other mods instead of overwriting them.
-- **Damage and combat mods:** the damage change goes through each loader's damage event (via Balm). Modded weapons that deal the vanilla player or mob attack damage are resisted. Magic from other mods hits the weakness to magic if the mod adds it to the magic tag of Fabric (`c:is_magic`), NeoForge (`neoforge:is_magic`) or Forge (`forge:is_magic`). Other damage types from mods do normal damage unless a datapack adds them to one of the tags.
+- **Damage and combat mods:** the damage change goes through each loader's damage event (via Balm). Modded weapons that deal the vanilla player or mob attack damage are resisted, and so is damage that a mod adds to the physical damage tag of Fabric (`c:is_physical`), NeoForge (`neoforge:is_physical`) or Forge (`forge:is_physical`). Magic from other mods hits the weakness to magic if the mod adds it to the magic tag of Fabric (`c:is_magic`), NeoForge (`neoforge:is_magic`) or Forge (`forge:is_magic`). Other damage types from mods do normal damage unless a datapack adds them to one of the tags.
 
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/ImprovedSlimes/issues).
 
