@@ -13,6 +13,10 @@ public class FabricImprovedSlimes implements ModInitializer {
         // Fabric API has no event for why a mob spawned, so MobMixin remembers it.
         Balm.initializeMod(ImprovedSlimes.MOD_ID, EmptyLoadContext.INSTANCE,
                 new ImprovedSlimes(mob -> ((SpawnReasonHolder) mob).improved_slimes$getSpawnReason()));
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> GameEvents.onDatapacksReloaded(server));
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {
+            // The slimes are updated after this, so they get the new settings right away.
+            ImprovedSlimes.reloadConfigFile();
+            GameEvents.onDatapacksReloaded(server);
+        });
     }
 }
