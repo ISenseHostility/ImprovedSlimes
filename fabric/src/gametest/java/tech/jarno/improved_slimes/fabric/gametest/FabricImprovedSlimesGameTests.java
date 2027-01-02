@@ -141,4 +141,9 @@ public class FabricImprovedSlimesGameTests {
         ImprovedSlimesGameTests.datapackReloadReadsTheConfigFile(helper,
                 FabricLoader.getInstance().getConfigDir().resolve("improved_slimes-common.toml"));
     }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void configScreenHasNames(GameTestHelper helper) {
+        ImprovedSlimesGameTests.configScreenHasNames(helper);
+    }
 }
