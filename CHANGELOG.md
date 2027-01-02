@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.4.1.9
+
+### Fixed
+
+- The config screen showed codes like `improved_slimes.configuration.health.smallSlimes` instead of the names of the settings, and on some screens instead of their descriptions too. Every setting and section now has a name and a description again. Only the screen was wrong: your settings stay as they are.
+
 ## 26.4.1.8
 
 ### Fixed
