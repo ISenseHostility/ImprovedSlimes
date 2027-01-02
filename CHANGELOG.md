@@ -1,5 +1,11 @@
 # Changelog
 
+## 20.1.0.9
+
+### Fixed
+
+- On Fabric, settings you save in the config screen now reach slimes that are loaded right away. Those slimes used to keep their old health, attack damage and knockback resistance until they loaded again or you ran `/reload`.
+
 ## 20.1.0.8
 
 ### Fixed
