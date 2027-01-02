@@ -1,5 +1,12 @@
 package tech.jarno.improved_slimes.gametest;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.blay09.mods.balm.Balm;
+import net.blay09.mods.balm.platform.config.schema.BalmConfigSchema;
+import net.blay09.mods.balm.platform.config.schema.ConfiguredProperty;
+import net.blay09.mods.balm.platform.config.schema.builder.ConfigCategory;
+import net.blay09.mods.balm.platform.config.util.ConfigLocalization;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -40,12 +47,17 @@ import tech.jarno.improved_slimes.event.GameEvents;
 import tech.jarno.improved_slimes.util.SlimeImprovements;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -91,7 +103,8 @@ public final class ImprovedSlimesGameTests {
             new TestCase("boosts_never_stack", ImprovedSlimesGameTests::boostsNeverStack),
             new TestCase("turning_the_mod_off_removes_everything", ImprovedSlimesGameTests::turningTheModOffRemovesEverything),
             new TestCase("config_reload_updates_slimes", ImprovedSlimesGameTests::configReloadUpdatesSlimes),
-            new TestCase("datapack_reload_updates_slimes", ImprovedSlimesGameTests::datapackReloadUpdatesSlimes));
+            new TestCase("datapack_reload_updates_slimes", ImprovedSlimesGameTests::datapackReloadUpdatesSlimes),
+            new TestCase("config_screen_has_names", ImprovedSlimesGameTests::configScreenHasNames));
 
     private static final EntityType<? extends Slime> SLIME = EntityType.SLIME;
     private static final EntityType<? extends Slime> MAGMA_CUBE = EntityType.MAGMA_CUBE;
@@ -658,6 +671,37 @@ public final class ImprovedSlimesGameTests {
         check(helper, "max health after putting the file back", slime.getMaxHealth(), 24);
         check(helper, "health after putting the file back", slime.getHealth(), 12);
         finish(helper);
+    }
+
+    /** Config screens show the raw translation key of every name and tooltip that isn't in the language file. */
+    public static void configScreenHasNames(GameTestHelper helper) {
+        final BalmConfigSchema schema = Balm.config().getSchema(ImprovedSlimesConfig.class);
+        final List<String> keys = new ArrayList<>(List.of(ConfigLocalization.forTitle(ImprovedSlimes.MOD_ID), ConfigLocalization.forTitle(schema),
+                ConfigLocalization.forRootCategory(schema)));
+        final List<ConfiguredProperty<?>> options = new ArrayList<>(schema.rootProperties());
+        for (ConfigCategory category : schema.categories()) {
+            keys.add(ConfigLocalization.forCategory(category));
+            keys.add(ConfigLocalization.forCategory(category) + ".tooltip");
+            options.addAll(category.properties());
+        }
+        check(helper, !schema.categories().isEmpty() && options.size() > schema.categories().size(), "the config should have sections and options");
+        for (ConfiguredProperty<?> option : options) {
+            keys.add(ConfigLocalization.forProperty(option));
+            keys.add(ConfigLocalization.forPropertyTooltip(option));
+        }
+
+        final JsonObject names = languageFile();
+        final List<String> missing = keys.stream().filter(key -> !names.has(key)).toList();
+        check(helper, missing.isEmpty(), "the language file should have " + missing);
+        helper.succeed();
+    }
+
+    private static JsonObject languageFile() {
+        try (InputStream file = ImprovedSlimes.class.getResourceAsStream("/assets/improved_slimes/lang/en_us.json")) {
+            return JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(file), StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static String changed(GameTestHelper helper, String config, String from, String to) {
