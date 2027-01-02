@@ -1,5 +1,12 @@
 # Changelog
 
+## 21.1.0.10
+
+### Fixed
+
+- On NeoForge, the sections in the config screen showed codes like `improved_slimes.configuration.health` instead of their names. They now have a name and a description.
+- On Fabric, settings you save in the config screen now reach slimes that are loaded right away. Those slimes used to keep their old health, attack damage and knockback resistance until they loaded again or you ran `/reload`.
+
 ## 21.1.0.9
 
 ### Fixed
