@@ -155,4 +155,9 @@ public class ForgeImprovedSlimesGameTests {
     public static void datapackReloadUpdatesSlimes(GameTestHelper helper) {
         ImprovedSlimesGameTests.datapackReloadUpdatesSlimes(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void configScreenHasNames(GameTestHelper helper) {
+        ImprovedSlimesGameTests.configScreenHasNames(helper);
+    }
 }

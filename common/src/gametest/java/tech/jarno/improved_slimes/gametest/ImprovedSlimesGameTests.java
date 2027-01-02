@@ -1,9 +1,14 @@
 package tech.jarno.improved_slimes.gametest;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.config.schema.BalmConfigSchema;
+import net.blay09.mods.balm.api.config.schema.ConfiguredProperty;
+import net.blay09.mods.balm.api.config.schema.builder.ConfigCategory;
 import net.blay09.mods.balm.api.event.ConfigReloadedEvent;
 import net.blay09.mods.balm.api.event.EntityAddedEvent;
+import net.blay09.mods.balm.common.config.ConfigLocalization;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -41,12 +46,17 @@ import tech.jarno.improved_slimes.event.GameEvents;
 import tech.jarno.improved_slimes.util.SlimeImprovements;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -628,6 +638,73 @@ public final class ImprovedSlimesGameTests {
         }
         check(helper, "max health after putting the file back", slime.getMaxHealth(), 24);
         check(helper, "health after putting the file back", slime.getHealth(), 12);
+        finish(helper);
+    }
+
+    /** Config screens show the raw translation key of every name and tooltip that isn't in the language file. */
+    public static void configScreenHasNames(GameTestHelper helper) {
+        final BalmConfigSchema schema = Balm.getConfig().getSchema(ImprovedSlimesConfig.class);
+        final List<String> keys = new ArrayList<>(List.of(ConfigLocalization.forTitle(ImprovedSlimes.MOD_ID), ConfigLocalization.forTitle(schema),
+                ConfigLocalization.forRootCategory(schema)));
+        final List<ConfiguredProperty<?>> options = new ArrayList<>(schema.rootProperties());
+        for (ConfigCategory category : schema.categories()) {
+            keys.add(ConfigLocalization.forCategory(category));
+            // NeoForge makes up its own names for the sections, whatever Balm uses.
+            keys.add(ImprovedSlimes.MOD_ID + ".configuration." + category.name());
+            keys.add(ImprovedSlimes.MOD_ID + ".configuration." + category.name() + ".tooltip");
+            options.addAll(category.properties());
+        }
+        check(helper, !schema.categories().isEmpty() && options.size() > schema.categories().size(), "the config should have sections and options");
+        for (ConfiguredProperty<?> option : options) {
+            keys.add(ConfigLocalization.forProperty(option));
+            keys.add(ConfigLocalization.forPropertyTooltip(option));
+        }
+
+        final JsonObject names = languageFile();
+        final List<String> missing = keys.stream().filter(key -> !names.has(key)).toList();
+        check(helper, missing.isEmpty(), "the language file should have " + missing);
+        helper.succeed();
+    }
+
+    private static JsonObject languageFile() {
+        try (InputStream file = ImprovedSlimes.class.getResourceAsStream("/assets/improved_slimes/lang/en_us.json")) {
+            return JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(file), StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Saves the config like a config screen does, and lets a tick go by. Only for Fabric, where Balm doesn't tell the
+     * mod about it. {@code tick} runs what the mod does every tick.
+     */
+    public static void configScreenUpdatesSlimes(GameTestHelper helper, Runnable tick) {
+        final Slime slime = spawn(helper, SLIME, 4);
+        try {
+            check(helper, "max health with the default settings", slime.getMaxHealth(), 24);
+            slime.setHealth(12);
+
+            Balm.getConfig().updateLocalConfig(ImprovedSlimesConfig.class, config -> config.health.largeSlimes = 3);
+            tick.run();
+            check(helper, "max health after saving", slime.getMaxHealth(), 48);
+            check(helper, "health after saving", slime.getHealth(), 24);
+
+            // Nothing changed since, so the slimes are left alone.
+            slime.getAttribute(Attributes.MAX_HEALTH).removeModifiers();
+            tick.run();
+            check(helper, "max health without a change", slime.getMaxHealth(), 16);
+
+            Balm.getConfig().updateLocalConfig(ImprovedSlimesConfig.class, config -> config.enabled = false);
+            tick.run();
+            checkNoBoosts(helper, slime);
+        } finally {
+            Balm.getConfig().updateLocalConfig(ImprovedSlimesConfig.class, config -> {
+                config.health.largeSlimes = new ImprovedSlimesConfig().health.largeSlimes;
+                config.enabled = true;
+            });
+            tick.run();
+        }
+        check(helper, "max health after putting the settings back", slime.getMaxHealth(), 24);
         finish(helper);
     }
 

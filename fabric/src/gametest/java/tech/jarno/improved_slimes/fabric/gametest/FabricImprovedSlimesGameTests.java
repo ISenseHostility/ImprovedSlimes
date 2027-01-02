@@ -1,5 +1,6 @@
 package tech.jarno.improved_slimes.fabric.gametest;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -140,5 +141,16 @@ public class FabricImprovedSlimesGameTests {
     public void datapackReloadUpdatesSlimes(GameTestHelper helper) {
         ImprovedSlimesGameTests.datapackReloadReadsTheConfigFile(helper,
                 FabricLoader.getInstance().getConfigDir().resolve("improved_slimes-common.toml"));
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void configScreenHasNames(GameTestHelper helper) {
+        ImprovedSlimesGameTests.configScreenHasNames(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void configScreenUpdatesSlimes(GameTestHelper helper) {
+        ImprovedSlimesGameTests.configScreenUpdatesSlimes(helper,
+                () -> ServerTickEvents.END_SERVER_TICK.invoker().onEndTick(helper.getLevel().getServer()));
     }
 }

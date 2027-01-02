@@ -45,5 +45,16 @@
   "config.improved_slimes.magmaCubes.strength": "Attack damage",
   "config.improved_slimes.magmaCubes.strength.tooltip": "Attack damage multiplier.",
   "config.improved_slimes.magmaCubes.weakness": "Weakness damage",
-  "config.improved_slimes.magmaCubes.weakness.tooltip": "Damage in the improved_slimes:magma_cube_weaknesses damage type tag (magic by default) is multiplied by this."
+  "config.improved_slimes.magmaCubes.weakness.tooltip": "Damage in the improved_slimes:magma_cube_weaknesses damage type tag (magic by default) is multiplied by this.",
+
+  "improved_slimes.configuration.health": "Health",
+  "improved_slimes.configuration.health.tooltip": "How much health slimes get, as a multiple of their normal health.",
+  "improved_slimes.configuration.resistance": "Resistance",
+  "improved_slimes.configuration.resistance.tooltip": "How well slimes hold up against physical hits.",
+  "improved_slimes.configuration.boost": "Boosts",
+  "improved_slimes.configuration.boost.tooltip": "How hard slimes hit, and how much their weaknesses hurt.",
+  "improved_slimes.configuration.rareSlime": "Rare slime",
+  "improved_slimes.configuration.rareSlime.tooltip": "Now and then a slime spawns as a big rare slime.",
+  "improved_slimes.configuration.magmaCubes": "Magma cubes",
+  "improved_slimes.configuration.magmaCubes.tooltip": "Magma cubes have their own numbers. They can't be hurt by fire, so their weakness is magic."
 }
