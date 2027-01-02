@@ -1,6 +1,7 @@
 package tech.jarno.improved_slimes;
 
 import net.blay09.mods.balm.api.config.BalmConfig;
+import net.blay09.mods.balm.api.config.LoadedConfig;
 import net.blay09.mods.balm.api.event.BalmEvents;
 import net.blay09.mods.balm.api.event.ConfigReloadedEvent;
 import net.blay09.mods.balm.api.event.EntityAddedEvent;
@@ -41,6 +42,11 @@ public class ImprovedSlimes implements BalmModule {
 
     public static ImprovedSlimesConfig config() {
         return balmConfig.getActiveConfig(ImprovedSlimesConfig.class);
+    }
+
+    /** The settings as Balm keeps them. Balm makes a new object each time they change, from whatever side. */
+    public static LoadedConfig loadedConfig() {
+        return balmConfig.getActiveConfig(configId);
     }
 
     public static MobSpawnType spawnReason(Mob mob) {

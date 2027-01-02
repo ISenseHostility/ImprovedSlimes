@@ -69,6 +69,14 @@ public class GameEvents {
         updateLoadedSlimes(server);
     }
 
+    /**
+     * Called on the server's thread when the settings changed without Balm's event for it. That's what happens on Fabric,
+     * where a config screen saves the config without telling anyone.
+     */
+    public static void onSettingsChanged(MinecraftServer server) {
+        updateLoadedSlimes(server);
+    }
+
     private static void updateLoadedSlimes(MinecraftServer server) {
         final List<Slime> slimes = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
